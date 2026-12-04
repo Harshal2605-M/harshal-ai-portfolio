@@ -154,6 +154,15 @@ export function ResumeView({ onClose, onHireMe }: ResumeViewProps) {
             >
               linkedin.com/in/harshal260105
             </a>
+            <span className="hidden print:inline text-[#999999]">|</span>
+            <a
+              href={PERSONAL_INFO.leetcodeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="hover:text-[#C8FF00]"
+            >
+              leetcode.com/u/Harshal2613
+            </a>
           </div>
 
           <div className="mt-5 flex flex-wrap gap-3 print:hidden">

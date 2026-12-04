@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from 'react';
 import { motion } from 'framer-motion';
 import { Github, Linkedin, Mail, MapPin, Phone, Send, CheckCircle2 } from 'lucide-react';
+import LeetcodeIcon from '@thesvg/react/leetcode';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { MagneticButton } from './MagneticButton';
 
@@ -161,6 +162,16 @@ export function ContactSection() {
                   GITHUB PLACEHOLDER
                 </span>
               )}
+
+              <MagneticButton
+                href={PERSONAL_INFO.leetcodeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-2 rounded-full border border-[#2A2A2A] bg-[#111111] px-4 py-3 font-mono text-xs text-[#F5F5F5] transition hover:border-[#C8FF00] hover:text-[#C8FF00]"
+              >
+                <LeetcodeIcon className="h-3.5 w-3.5" />
+                LEETCODE
+              </MagneticButton>
             </div>
           </div>
 

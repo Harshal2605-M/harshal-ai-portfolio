@@ -52,7 +52,7 @@ export const CHAPTERS: ChapterItem[] = [
   { id: 'stack', number: '02', label: 'STACK' },
   { id: 'projects', number: '03', label: 'PROJECTS' },
   { id: 'experience', number: '04', label: 'EXPERIENCE' },
-  { id: 'github', number: '05', label: 'GITHUB' },
+  { id: 'activity', number: '05', label: 'CODE ACTIVITY' },
   { id: 'assistant', number: '06', label: 'AI ASSISTANT' },
   { id: 'contact', number: '07', label: 'CONTACT' },
 ];
@@ -72,6 +72,8 @@ export const PERSONAL_INFO = {
   linkedinUrl: process.env.NEXT_PUBLIC_LINKEDIN_URL || 'https://www.linkedin.com/in/harshal260105/',
   githubUrl: process.env.NEXT_PUBLIC_GITHUB_URL || 'https://github.com/Harshal2605-M',
   githubUsername: process.env.NEXT_PUBLIC_GITHUB_USERNAME || 'Harshal2605-M',
+  leetcodeUrl: process.env.NEXT_PUBLIC_LEETCODE_URL || 'https://leetcode.com/u/Harshal2613/',
+  leetcodeUsername: process.env.NEXT_PUBLIC_LEETCODE_USERNAME || 'Harshal2613',
 };
 
 export const ABOUT_INTERESTS = [

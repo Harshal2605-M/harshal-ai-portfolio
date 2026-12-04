@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Bot, Send, Sparkles, Terminal, User } from 'lucide-react';
+import { Bot, RotateCcw, Send, Sparkles, Terminal, User } from 'lucide-react';
 import { AI_EXAMPLE_QUESTIONS } from '../data/portfolioData';
 
 interface ChatMessage {
@@ -57,6 +57,13 @@ function getLocalFallback(question: string): { answer: string; sources: string[]
   if (key.includes('langgraph') || key.includes('agent') || key.includes('multimodal')) {
     return LOCAL_DEMO_RESPONSES['what is his experience with langgraph?'];
   }
+  if (key.includes('leetcode') || key.includes('dsa') || key.includes('coding')) {
+    return {
+      answer:
+        'Harshal practices data structures & algorithms on LeetCode (leetcode.com/u/Harshal2613/), with live problem-solving stats and a 1-year submission heatmap displayed in Chapter 05 (Code Activity).',
+      sources: ['Profile: LeetCode (Harshal2613)'],
+    };
+  }
   if (key.includes('tech') || key.includes('skill') || key.includes('stack')) {
     return LOCAL_DEMO_RESPONSES['what technologies does he use?'];
   }
@@ -67,15 +74,15 @@ function getLocalFallback(question: string): { answer: string; sources: string[]
   };
 }
 
+const INITIAL_MESSAGE: ChatMessage = {
+  role: 'assistant',
+  content:
+    'Hello — I am ASK HARSHAL AI. Ask me about Harshal Mahajan’s Generative AI projects, RAG architecture, LangGraph workflows, Azure data engineering, or internship experience.',
+  sources: ['Portfolio Knowledge Base'],
+};
+
 export function AIAssistantSection() {
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      role: 'assistant',
-      content:
-        'Hello — I am ASK HARSHAL AI. Ask me about Harshal Mahajan’s Generative AI projects, RAG architecture, LangGraph workflows, Azure data engineering, or internship experience.',
-      sources: ['Portfolio Knowledge Base'],
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>([INITIAL_MESSAGE]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<'checking' | 'live' | 'demo'>('checking');
@@ -221,7 +228,24 @@ export function AIAssistantSection() {
                 <Terminal className="h-4 w-4 text-[#C8FF00]" />
                 <span>ask-harshal-ai // rag-session</span>
               </div>
-              <span className="font-mono text-[11px] text-[#777777]">FastAPI + Gemini</span>
+              <div className="flex items-center gap-3">
+                <span className="font-mono text-[11px] text-[#777777]">Next.js + Gemini</span>
+                {messages.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMessages([INITIAL_MESSAGE]);
+                      setInput('');
+                    }}
+                    disabled={loading}
+                    title="Clear conversation"
+                    className="inline-flex items-center gap-1 rounded-md border border-[#262626] bg-[#0B0B0B] px-2.5 py-1 font-mono text-[10px] text-[#999999] transition hover:border-[#C8FF00] hover:text-[#C8FF00] disabled:opacity-40"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    CLEAR
+                  </button>
+                )}
+              </div>
             </div>
 
             <div ref={scrollRef} className="flex-1 space-y-4 overflow-y-auto p-5">

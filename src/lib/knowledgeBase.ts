@@ -24,7 +24,7 @@ export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
       'github',
     ],
     content:
-      "Harshal Mahajan is an AI & Generative AI Developer based in Pune, India. He is pursuing a Bachelor of Engineering in Artificial Intelligence & Data Science at Pune Vidhyarthi Griha's College of Engineering and Technology (Aug 2023 – Present). His interests include Generative AI, Large Language Models, Agentic AI, Retrieval-Augmented Generation, Machine Learning, Data Engineering, and Intelligent Automation. Contact: harshalsmahajan05@gmail.com | +91 8668916598 | LinkedIn: https://www.linkedin.com/in/harshal260105/ | GitHub: https://github.com/Harshal2605-M.",
+      "Harshal Mahajan is an AI & Generative AI Developer based in Pune, India. He is pursuing a Bachelor of Engineering in Artificial Intelligence & Data Science at Pune Vidhyarthi Griha's College of Engineering and Technology (Aug 2023 – Present). His interests include Generative AI, Large Language Models, Agentic AI, Retrieval-Augmented Generation, Machine Learning, Data Engineering, and Intelligent Automation. Contact: harshalsmahajan05@gmail.com | +91 8668916598 | LinkedIn: https://www.linkedin.com/in/harshal260105/ | GitHub: https://github.com/Harshal2605-M | LeetCode: https://leetcode.com/u/Harshal2613/.",
   },
   {
     id: 'project_01_rag',

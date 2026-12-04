@@ -9,7 +9,6 @@ interface GitHubRepo {
   stargazers_count: number;
   html_url: string;
   updated_at: string;
-  fork?: boolean;
 }
 
 interface ContributionDay {
@@ -18,7 +17,11 @@ interface ContributionDay {
   level: number;
 }
 
-export async function GET() {
+// In-memory cache to avoid hitting GitHub's 60 req/hr unauthenticated rate limit
+let cachedPayload: { data: Record<string, unknown>; timestamp: number } | null = null;
+const CACHE_TTL_MS = 5 * 60 * 1000;
+
+export async function GET(request: Request) {
   const username = (process.env.GITHUB_USERNAME ?? 'Harshal2605-M').trim();
   if (!username) {
     return NextResponse.json({
@@ -28,10 +31,21 @@ export async function GET() {
     });
   }
 
-  const headers = {
+  const { searchParams } = new URL(request.url);
+  const forceRefresh = searchParams.get('refresh') === '1';
+
+  if (!forceRefresh && cachedPayload && Date.now() - cachedPayload.timestamp < CACHE_TTL_MS) {
+    return NextResponse.json(cachedPayload.data);
+  }
+
+  const token = (process.env.GITHUB_TOKEN ?? '').trim();
+  const headers: Record<string, string> = {
     Accept: 'application/vnd.github+json',
     'User-Agent': 'Harshal-Portfolio-NextJS',
   };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
 
   try {
     const [userRes, reposRes, contribRes, eventsRes] = await Promise.all([
@@ -54,10 +68,16 @@ export async function GET() {
     ]);
 
     if (!userRes.ok) {
+      if (cachedPayload) {
+        return NextResponse.json(cachedPayload.data);
+      }
       return NextResponse.json({
         configured: true,
         available: false,
-        message: `GitHub API returned status ${userRes.status}. Showing static fallback.`,
+        message:
+          userRes.status === 403
+            ? 'GitHub API rate limit reached (60/hr unauthenticated). Add GITHUB_TOKEN in .env.local for 5,000/hr.'
+            : `GitHub API returned status ${userRes.status}. Showing static fallback.`,
       });
     }
 
@@ -124,7 +144,7 @@ export async function GET() {
           }[])
         : [];
 
-    return NextResponse.json({
+    const payload = {
       configured: true,
       available: true,
       username,
@@ -141,8 +161,14 @@ export async function GET() {
         created_at: ev.created_at ?? '',
       })),
       synced_at: new Date().toISOString(),
-    });
+    };
+
+    cachedPayload = { data: payload, timestamp: Date.now() };
+    return NextResponse.json(payload);
   } catch {
+    if (cachedPayload) {
+      return NextResponse.json(cachedPayload.data);
+    }
     return NextResponse.json({
       configured: true,
       available: false,
