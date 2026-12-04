@@ -268,13 +268,13 @@ export function StackSection() {
               />
 
               {/* Center Core */}
-              <div className="relative z-20 flex h-20 w-20 sm:h-24 sm:w-24 flex-col items-center justify-center rounded-full border border-[#C8FF00]/70 bg-[#10120C] text-center shadow-[0_0_35px_rgba(200,255,0,0.18)]">
+              <div className="relative z-20 flex h-24 w-24 sm:h-28 sm:w-28 flex-col items-center justify-center rounded-full border border-[#C8FF00]/70 bg-[#10120C] px-2 text-center shadow-[0_0_35px_rgba(200,255,0,0.18)]">
                 <ActiveIcon
-                  className={`h-6 w-6 sm:h-7 sm:w-7 text-[#C8FF00] ${
+                  className={`h-6 w-6 sm:h-7 sm:w-7 shrink-0 text-[#C8FF00] ${
                     activeSkill ? DARK_ICON_FILTER[activeSkill] ?? '' : ''
                   }`}
                 />
-                <span className="mt-1 max-w-[74px] truncate font-mono text-[9px] font-semibold text-[#F5F5F5]">
+                <span className="mt-1.5 font-mono text-[8.5px] sm:text-[9.5px] font-semibold leading-[1.15] text-[#F5F5F5] break-words">
                   {activeSkill || 'AI CORE'}
                 </span>
               </div>
@@ -318,6 +318,7 @@ export function StackSection() {
                           <button
                             type="button"
                             onMouseEnter={() => setActiveSkill(node.skill)}
+                            onMouseLeave={() => setActiveSkill(null)}
                             onClick={() => setActiveSkill(node.skill)}
                             title={node.skill}
                             aria-label={node.skill}
@@ -382,6 +383,7 @@ export function StackSection() {
                           key={skill}
                           type="button"
                           onMouseEnter={() => setActiveSkill(skill)}
+                          onMouseLeave={() => setActiveSkill(null)}
                           onClick={() => setActiveSkill(skill)}
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition ${
                             isActive
