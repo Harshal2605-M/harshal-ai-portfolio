@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { buildContactEmailHtml, buildContactEmailText } from '@/lib/emailTemplate';
 
 export async function POST(request: Request) {
   try {
@@ -24,6 +25,12 @@ export async function POST(request: Request) {
     const toEmail = (process.env.CONTACT_TO_EMAIL ?? 'harshalsmahajan05@gmail.com').trim();
 
     if (resendApiKey) {
+      const receivedAt = new Date().toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      });
+
       const res = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -34,8 +41,9 @@ export async function POST(request: Request) {
           from: resendFrom,
           to: [toEmail],
           reply_to: email,
-          subject: `Portfolio Contact from ${name}`,
-          text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+          subject: `Portfolio Inquiry from ${name}`,
+          html: buildContactEmailHtml({ name, email, message, receivedAt }),
+          text: buildContactEmailText({ name, email, message, receivedAt }),
         }),
       });
 
