@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 
+export const dynamic = 'force-dynamic';
+
 interface GitHubRepo {
   name: string;
   description: string | null;
@@ -7,12 +9,13 @@ interface GitHubRepo {
   stargazers_count: number;
   html_url: string;
   updated_at: string;
+  fork?: boolean;
 }
 
-interface GitHubEvent {
-  type?: string;
-  repo?: { name?: string };
-  created_at?: string;
+interface ContributionDay {
+  date: string;
+  count: number;
+  level: number;
 }
 
 export async function GET() {
@@ -31,19 +34,23 @@ export async function GET() {
   };
 
   try {
-    const [userRes, reposRes, eventsRes] = await Promise.all([
+    const [userRes, reposRes, contribRes, eventsRes] = await Promise.all([
       fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, {
         headers,
-        next: { revalidate: 300 },
+        cache: 'no-store',
       }),
       fetch(
-        `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=6`,
-        { headers, next: { revalidate: 300 } }
+        `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=30`,
+        { headers, cache: 'no-store' }
       ),
       fetch(
+        `https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`,
+        { cache: 'no-store' }
+      ).catch(() => null),
+      fetch(
         `https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=5`,
-        { headers, next: { revalidate: 300 } }
-      ),
+        { headers, cache: 'no-store' }
+      ).catch(() => null),
     ]);
 
     if (!userRes.ok) {
@@ -59,19 +66,63 @@ export async function GET() {
       public_repos?: number;
       followers?: number;
     };
-    const reposData: GitHubRepo[] = reposRes.ok ? await reposRes.json() : [];
-    const eventsData: GitHubEvent[] = eventsRes.ok ? await eventsRes.json() : [];
+    const allRepos: GitHubRepo[] = reposRes.ok ? await reposRes.json() : [];
+
+    const starsEarned = allRepos.reduce((sum, r) => sum + (r.stargazers_count ?? 0), 0);
 
     const langMap = new Map<string, number>();
-    for (const repo of reposData) {
+    for (const repo of allRepos) {
       if (repo.language) {
         langMap.set(repo.language, (langMap.get(repo.language) ?? 0) + 1);
       }
     }
+    const totalLangCount = Array.from(langMap.values()).reduce((a, b) => a + b, 0);
     const languages = Array.from(langMap.entries())
       .sort((a, b) => b[1] - a[1])
       .slice(0, 6)
-      .map(([name, count]) => ({ name, count }));
+      .map(([name, count]) => ({
+        name,
+        count,
+        percent: totalLangCount > 0 ? Math.round((count / totalLangCount) * 100) : 0,
+      }));
+
+    const topRepos = [...allRepos]
+      .sort((a, b) => (b.stargazers_count ?? 0) - (a.stargazers_count ?? 0))
+      .slice(0, 6)
+      .map((r) => ({
+        name: r.name,
+        description: r.description,
+        language: r.language,
+        stargazers_count: r.stargazers_count ?? 0,
+        html_url: r.html_url,
+        updated_at: r.updated_at,
+      }));
+
+    let contributions: { total: number; days: ContributionDay[] } | null = null;
+    if (contribRes && contribRes.ok) {
+      const contribJson = (await contribRes.json()) as {
+        total?: { lastYear?: number };
+        contributions?: ContributionDay[];
+      };
+      if (Array.isArray(contribJson.contributions) && contribJson.contributions.length > 0) {
+        contributions = {
+          total:
+            typeof contribJson.total?.lastYear === 'number'
+              ? contribJson.total.lastYear
+              : contribJson.contributions.reduce((s, d) => s + (d.count ?? 0), 0),
+          days: contribJson.contributions,
+        };
+      }
+    }
+
+    const eventsData =
+      eventsRes && eventsRes.ok
+        ? ((await eventsRes.json()) as {
+            type?: string;
+            repo?: { name?: string };
+            created_at?: string;
+          }[])
+        : [];
 
     return NextResponse.json({
       configured: true,
@@ -79,21 +130,17 @@ export async function GET() {
       username,
       profile_url: userData.html_url,
       public_repos: userData.public_repos ?? 0,
+      stars_earned: starsEarned,
       followers: userData.followers ?? 0,
-      repos: reposData.map((r) => ({
-        name: r.name,
-        description: r.description,
-        language: r.language,
-        stargazers_count: r.stargazers_count ?? 0,
-        html_url: r.html_url,
-        updated_at: r.updated_at,
-      })),
+      repos: topRepos,
       languages,
+      contributions,
       recent_activity: eventsData.map((ev) => ({
         type: ev.type ?? 'Event',
         repo: ev.repo?.name ?? '',
         created_at: ev.created_at ?? '',
       })),
+      synced_at: new Date().toISOString(),
     });
   } catch {
     return NextResponse.json({
