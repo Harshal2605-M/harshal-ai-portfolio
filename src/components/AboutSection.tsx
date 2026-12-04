@@ -5,8 +5,26 @@ import { motion } from 'framer-motion';
 import { Terminal, Sparkles } from 'lucide-react';
 import { ABOUT_INTERESTS, JOURNEY_TIMELINE, PERSONAL_INFO } from '../data/portfolioData';
 
+const INTEREST_NOTES: Record<string, string> = {
+  'Generative AI':
+    'Building end-to-end LLM applications with Google Gemini, Groq, engineered prompts, and evaluation pipelines.',
+  'Large Language Models':
+    'Integrating Gemini and Groq APIs with structured JSON outputs, provider fallback, and multi-turn memory.',
+  'Agentic AI':
+    'Orchestrating Planner → Executor → Validator workflows in LangGraph with LangSmith tracing and evals.',
+  'Retrieval-Augmented Generation':
+    'Designing BGE-base 768d embedding pipelines, Qdrant semantic search, Top-30 retrieval, and Cross-Encoder reranking.',
+  'Machine Learning':
+    'Training and evaluating Prophet, XGBoost, Random Forest, Holt-Winters, and ARIMA models with RMSE, MAE, and MAPE.',
+  'Data Engineering':
+    'Engineering Bronze-Silver-Gold Medallion ETL pipelines in Azure Data Factory, Databricks, Data Lake Gen2, and PySpark.',
+  'Intelligent Automation':
+    'Developing multi-step n8n AI workflows, webhook-driven chatbots, and REST API integrations.',
+};
+
 export function AboutSection() {
   const [activeInterest, setActiveInterest] = useState(0);
+  const currentInterest = ABOUT_INTERESTS[activeInterest] ?? ABOUT_INTERESTS[0];
 
   return (
     <section
@@ -20,7 +38,7 @@ export function AboutSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.6 }}
-          className="mb-14"
+          className="mb-10"
         >
           <p className="font-mono text-xs tracking-[0.28em] text-[#C8FF00] mb-4">
             01 // ABOUT ME
@@ -40,19 +58,19 @@ export function AboutSection() {
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: '-80px' }}
             transition={{ duration: 0.6 }}
-            className="lg:col-span-6 space-y-8"
+            className="lg:col-span-6 space-y-6"
           >
             <div className="space-y-4 text-base md:text-lg leading-relaxed text-[#999999]">
               <p>
                 I&apos;m <span className="text-[#F5F5F5] font-medium">Harshal Mahajan</span>, an{' '}
                 <span className="text-[#F5F5F5]">Artificial Intelligence &amp; Data Science</span>{' '}
-                undergraduate based in {PERSONAL_INFO.location}, focused on turning modern AI
-                research into practical, reliable software systems.
+                student based in {PERSONAL_INFO.location}, focused on Generative AI application
+                development, RAG pipelines, and LLM integrations.
               </p>
               <p>
-                From grounded Retrieval-Augmented Generation pipelines and multimodal LangGraph
-                agents to Azure lakehouse forecasting systems and n8n automation workflows, I enjoy
-                engineering the full path from raw data to intelligent user-facing applications.
+                Experienced across the full ML and data lifecycle—from BGE-reranked RAG assistants
+                and LangGraph multimodal agents to Azure Medallion forecasting pipelines and n8n
+                production automations.
               </p>
             </div>
 
@@ -87,19 +105,25 @@ export function AboutSection() {
                   );
                 })}
               </div>
+
+              {INTEREST_NOTES[currentInterest] && (
+                <p className="mt-4 border-t border-[#1D1D1D] pt-3.5 text-xs sm:text-sm leading-relaxed text-[#BBBBBB]">
+                  {INTEREST_NOTES[currentInterest]}
+                </p>
+              )}
             </div>
 
             {/* Factual Personal Stats (Strictly from verified resume info) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-              <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4">
+              <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4 transition hover:border-[#C8FF00]/40">
                 <p className="font-display text-2xl md:text-3xl font-bold text-[#F5F5F5]">03</p>
                 <p className="mt-1 font-mono text-[11px] text-[#999999]">FEATURED AI SYSTEMS</p>
               </div>
-              <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4">
+              <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4 transition hover:border-[#C8FF00]/40">
                 <p className="font-display text-2xl md:text-3xl font-bold text-[#C8FF00]">02</p>
                 <p className="mt-1 font-mono text-[11px] text-[#999999]">AI &amp; CLOUD INTERNSHIPS</p>
               </div>
-              <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4">
+              <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4 transition hover:border-[#C8FF00]/40">
                 <p className="font-display text-2xl md:text-3xl font-bold text-[#F5F5F5]">04</p>
                 <p className="mt-1 font-mono text-[11px] text-[#999999]">CERTIFICATIONS</p>
               </div>
@@ -131,9 +155,9 @@ export function AboutSection() {
 {`{
   "name": "Harshal Mahajan",
   "location": "Pune, India",
-  "degree": "B.E. AI & Data Science (2023 – Present)",
-  "active_focus": "${ABOUT_INTERESTS[activeInterest]}",
-  "architectures": ["RAG + Reranking", "LangGraph Agents", "Azure Medallion"]
+  "degree": "B.E. AI & Data Science (Aug 2023 – Present)",
+  "active_focus": "${currentInterest}",
+  "architectures": ["BGE RAG + Reranking", "LangGraph Agents", "Azure Medallion"]
 }`}
               </pre>
             </div>
