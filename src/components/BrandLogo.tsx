@@ -4,7 +4,7 @@ interface BrandLogoProps {
 }
 
 export function BrandLogo({ showWordmark = true, size = 'sm' }: BrandLogoProps) {
-  const dim = size === 'md' ? 'h-9 w-9' : 'h-7 w-7';
+  const dim = size === 'md' ? 'h-10 w-10' : 'h-8 w-8';
 
   return (
     <span className="inline-flex items-center gap-3">
@@ -42,7 +42,7 @@ export function BrandLogo({ showWordmark = true, size = 'sm' }: BrandLogoProps) 
       </svg>
 
       {showWordmark && (
-        <span className="font-mono text-xs tracking-widest text-[#F5F5F5]">
+        <span className="font-display text-sm sm:text-base font-bold tracking-[0.14em] text-[#F5F5F5]">
           HARSHAL<span className="text-[#C8FF00]">.AI</span>
         </span>
       )}

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { motion } from 'framer-motion';
 import gsap from 'gsap';
-import { ArrowDown, FileText, Github, Linkedin, Mail, MapPin, GraduationCap } from 'lucide-react';
+import { FileText, Github, Linkedin, Mail, MapPin, GraduationCap } from 'lucide-react';
 import LeetcodeIcon from '@thesvg/react/leetcode';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { MagneticButton } from './MagneticButton';
@@ -124,7 +124,7 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#090909] bg-editorial-grid pt-24 pb-10 px-5 md:px-10 lg:pr-56"
+      className="relative min-h-screen flex flex-col justify-between overflow-hidden bg-[#090909] bg-editorial-grid pt-20 md:pt-24 pb-8 px-5 md:px-10 lg:pr-52"
     >
       <canvas
         ref={canvasRef}
@@ -138,13 +138,13 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
         aria-hidden="true"
       />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl pt-6 md:pt-12">
+      <div className="relative z-10 mx-auto w-full max-w-6xl pt-2 md:pt-4">
         {/* Top Metadata Strip */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6 }}
-          className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E1E1E] pb-5"
+          className="flex flex-wrap items-center justify-between gap-4 border-b border-[#1E1E1E] pb-4"
         >
           <div>
             <p className="font-mono text-xs tracking-[0.28em] text-[#C8FF00]">
@@ -162,12 +162,12 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
         </motion.div>
 
         {/* Main Editorial Name & Headline */}
-        <div className="mt-10 md:mt-14">
+        <div className="mt-8 md:mt-10">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.55, delay: 0.08 }}
-            className="mb-5 flex flex-wrap items-center gap-3"
+            className="mb-4 flex flex-wrap items-center gap-3"
           >
             <span className="h-[2px] w-8 bg-[#C8FF00]" aria-hidden="true" />
             <p className="font-display text-xl sm:text-2xl md:text-3xl font-bold tracking-[0.08em] text-[#F5F5F5]">
@@ -273,23 +273,8 @@ export function HeroSection({ onOpenResume }: HeroSectionProps) {
         </motion.div>
       </div>
 
-      {/* Interactive Scroll Indicator */}
-      <div className="relative z-10 mx-auto mt-12 flex w-full max-w-6xl items-center justify-between">
-        <button
-          type="button"
-          onClick={() => scrollTo('about')}
-          className="group inline-flex items-center gap-3 font-mono text-xs tracking-[0.22em] text-[#999999] transition hover:text-[#C8FF00]"
-        >
-          <span>SCROLL TO EXPLORE</span>
-          <motion.span
-            animate={{ y: [0, 5, 0] }}
-            transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-            className="text-[#C8FF00]"
-          >
-            <ArrowDown className="h-4 w-4" />
-          </motion.span>
-        </button>
-
+      {/* Coordinates Footer */}
+      <div className="relative z-10 mx-auto mt-12 flex w-full max-w-6xl items-center justify-end">
         <span className="hidden sm:block font-mono text-[11px] text-[#555555]">
           LAT 18.5204° N // LON 73.8567° E
         </span>

@@ -186,7 +186,7 @@ export function StackSection() {
   return (
     <section
       id="stack"
-      className="relative overflow-hidden border-t border-[#1A1A1A] bg-[#090909] py-24 md:py-32 px-5 md:px-10 lg:pr-56"
+      className="relative overflow-hidden border-t border-[#1A1A1A] bg-[#090909] py-16 md:py-24 px-5 md:px-10 lg:pr-52"
     >
       <div className="mx-auto max-w-6xl">
         {/* Header */}
@@ -202,7 +202,7 @@ export function StackSection() {
               02 // TECHNICAL ARSENAL
             </p>
             <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#F5F5F5]">
-              ENGINEERED FOR <span className="text-[#999999]">INTELLIGENCE.</span>
+              ENGINEERED FOR <span className="text-[#C8FF00]">INTELLIGENCE.</span>
             </h2>
           </div>
 

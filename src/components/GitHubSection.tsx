@@ -192,7 +192,7 @@ export function GitHubSection() {
   return (
     <section
       id="activity"
-      className="relative border-t border-[#1A1A1A] bg-[#090909] py-24 md:py-32 px-5 md:px-10 lg:pr-56"
+      className="relative border-t border-[#1A1A1A] bg-[#090909] py-16 md:py-24 px-5 md:px-10 lg:pr-52"
     >
       <div className="mx-auto max-w-6xl">
         {/* Editorial Chapter Header matching reference */}
@@ -204,20 +204,15 @@ export function GitHubSection() {
           className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between"
         >
           <div className="max-w-2xl">
-            <div className="flex items-start gap-4">
-              <span className="font-display text-5xl sm:text-6xl font-bold leading-none text-[#C8FF00]">
-                05
-              </span>
-              <div>
-                <p className="font-mono text-[11px] tracking-[0.28em] text-[#999999]">CHAPTER</p>
-                <h2 className="mt-1 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F5F5]">
-                  Live Code Activity
-                </h2>
-              </div>
-            </div>
+            <p className="font-mono text-xs tracking-[0.28em] text-[#C8FF00] mb-4">
+              05 // LIVE CODE ACTIVITY
+            </p>
+            <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#F5F5F5]">
+              GITHUB &amp; <span className="text-[#C8FF00]">LEETCODE.</span>
+            </h2>
             <p className="mt-4 text-sm sm:text-base leading-relaxed text-[#999999]">
-              Not hardcoded. Pulled in real time from the GitHub API, reflecting live repositories,
-              languages, and contribution activity.
+              Not hardcoded. Pulled in real time from GitHub and LeetCode APIs, reflecting live
+              repositories, languages, and submission activity.
             </p>
           </div>
 

@@ -11,7 +11,7 @@ export function AboutSection() {
   return (
     <section
       id="about"
-      className="relative border-t border-[#1A1A1A] bg-[#090909] py-24 md:py-32 px-5 md:px-10 lg:pr-56"
+      className="relative border-t border-[#1A1A1A] bg-[#090909] py-16 md:py-24 px-5 md:px-10 lg:pr-52"
     >
       <div className="mx-auto max-w-6xl">
         {/* Chapter Header */}
@@ -28,7 +28,7 @@ export function AboutSection() {
           <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#F5F5F5] leading-[1.05]">
             NOT JUST WRITING CODE.
             <br />
-            <span className="text-[#999999]">BUILDING INTELLIGENCE.</span>
+            <span className="text-[#C8FF00]">BUILDING INTELLIGENCE.</span>
           </h2>
         </motion.div>
 

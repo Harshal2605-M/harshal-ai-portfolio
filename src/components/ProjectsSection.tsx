@@ -225,10 +225,10 @@ export function ProjectsSection() {
   return (
     <section
       id="projects"
-      className="relative overflow-hidden border-t border-[#1A1A1A] bg-[#090909] py-24 md:py-32 px-5 md:px-10 lg:pr-56"
+      className="relative overflow-hidden border-t border-[#1A1A1A] bg-[#090909] py-16 md:py-24 px-5 md:px-10 lg:pr-52"
     >
       <div className="mx-auto max-w-6xl">
-        {/* Editorial Chapter Header matching reference */}
+        {/* Editorial Chapter Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -236,19 +236,12 @@ export function ProjectsSection() {
           transition={{ duration: 0.6 }}
           className="mb-14 max-w-2xl"
         >
-          <div className="flex items-start gap-4">
-            <span className="font-display text-5xl sm:text-6xl font-bold leading-none text-[#C8FF00]">
-              03
-            </span>
-            <div>
-              <p className="font-mono text-[11px] tracking-[0.28em] text-[#999999]">
-                CHAPTER
-              </p>
-              <h2 className="mt-1 font-display text-3xl sm:text-5xl font-bold tracking-tight text-[#F5F5F5]">
-                Featured Projects
-              </h2>
-            </div>
-          </div>
+          <p className="font-mono text-xs tracking-[0.28em] text-[#C8FF00] mb-4">
+            03 // FEATURED PROJECTS
+          </p>
+          <h2 className="font-display text-3xl sm:text-5xl md:text-6xl font-bold tracking-tight text-[#F5F5F5]">
+            SYSTEMS BUILT FOR <span className="text-[#C8FF00]">REAL-WORLD AI.</span>
+          </h2>
           <p className="mt-5 text-sm sm:text-base leading-relaxed text-[#999999]">
             Click any card to bring it forward, or open the full case study for the interactive
             architecture pipeline, stack, and system capabilities.

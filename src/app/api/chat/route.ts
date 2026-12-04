@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       'You are ASK HARSHAL AI, the official portfolio assistant for Harshal Mahajan. ' +
       'Answer ONLY using the verified portfolio context provided below. ' +
       'Do NOT invent experience, metrics, links, or skills that are not present in the context. ' +
-      'Keep answers concise, clear, and helpful for recruiters and engineers.';
+      'Format your reply cleanly with a short bold title, concise bullet points (- **Label**: detail), and clear spacing so it is easy to scan.';
 
     const userPrompt = `Verified Context:\n${contextBlock}\n\nRecent Conversation:\n${historyBlock}\n\nQuestion: ${message}`;
 

@@ -172,23 +172,123 @@ export function retrieveChunks(query: string, topK = 3): KnowledgeChunk[] {
   return selected.length > 0 ? selected : KNOWLEDGE_CHUNKS.slice(0, 2);
 }
 
-export function buildDemoAnswer(query: string, chunks: KnowledgeChunk[]): string {
-  const q = query.toLowerCase();
-  if (q.includes('rag') || q.includes('rerank') || q.includes('qdrant')) {
-    return "Harshal's Enterprise AI Code Assistant uses a multi-stage RAG pipeline: PDF Documents → Extraction → Chunking → BGE-base 768-dim Embeddings → Qdrant → Top-30 Retrieval → BGE Cross-Encoder Reranking → Google Gemini API → Grounded Answer with conversation memory. It is currently in progress toward code-aware repository understanding.";
-  }
-  if (q.includes('langgraph') || q.includes('agent') || q.includes('multimodal')) {
-    return 'Harshal built a Multimodal Agentic AI Application using Python, FastAPI, LangChain, LangGraph, and LangSmith. It follows a Planner → Executor → Validator → Response workflow supporting text, PDFs, images (PyMuPDF + Tesseract OCR), audio (Faster-Whisper), and YouTube transcripts, with Groq/Gemini fallback and Docker deployment.';
-  }
-  if (q.includes('intern') || q.includes('experience') || q.includes('cloudinntech') || q.includes('infosys')) {
-    return 'Harshal completed two remote internships: (1) AI & Cloud Intern at CloudinnTech (Jan 2026 – Jun 2026), building n8n AI automation workflows, webhook-based AI chatbots, REST API integrations, and JSON response pipelines; and (2) Artificial Intelligence Intern at Infosys Springboard (Oct 2025 – Nov 2025), working on data science workflows, EDA, time-series forecasting (RMSE, MAE, MAPE), Azure ETL, and Power BI dashboards.';
-  }
-  if (q.includes('tech') || q.includes('stack') || q.includes('skill')) {
-    return 'His stack spans Generative AI (RAG, LLMs, Qdrant, Gemini API, LangChain, LangGraph, LangSmith), Programming (Python, SQL, C, C++, Java), Machine Learning (Scikit-learn, Pandas, NumPy, TensorFlow), Cloud & Data (Azure Data Factory, Databricks, Data Lake Gen2, PySpark), and Development (React, Flask, FastAPI, Docker, REST APIs, n8n, Power BI).';
+export function buildDemoAnswer(query: string, _chunks: KnowledgeChunk[]): string {
+  const q = query.trim().toLowerCase();
+
+  // Greetings
+  if (/^(hi|hello|hey|hii+|hola|namaste|good\s+(morning|afternoon|evening))[\s!.,?]*$/i.test(q)) {
+    return [
+      "Hi! I'm **ASK HARSHAL AI**.",
+      'I can help you explore Harshal Mahajan’s verified work:',
+      '- **Projects**: Enterprise RAG Code Assistant, Multimodal LangGraph Agent, Azure Demand Forecasting',
+      '- **Internships**: CloudinnTech (AI & Cloud) and Infosys Springboard (AI)',
+      '- **Skills & Profiles**: GenAI stack, Education, Certifications, GitHub & LeetCode',
+    ].join('\n');
   }
 
-  return `Based on Harshal's verified portfolio records: ${chunks
-    .slice(0, 2)
-    .map((c) => c.content)
-    .join(' ')}`;
+  // Projects overview
+  if (
+    (q.includes('project') || q.includes('built') || q.includes('interesting')) &&
+    !q.includes('azure') &&
+    !q.includes('rag architecture')
+  ) {
+    return [
+      '**Harshal’s Featured AI & Data Projects**',
+      '- **01 — Enterprise AI Code Assistant** *(In Progress)*: Full-stack RAG (`Flask`, `React`, `Qdrant`, `Gemini API`) with BGE-base 768d embeddings, Top-30 retrieval, BGE Cross-Encoder reranking, and conversation memory.',
+      '- **02 — Multimodal Agentic AI Application**: `FastAPI` + `LangGraph` Planner-Executor-Validator agent supporting text, PDFs (`PyMuPDF`), images (`Tesseract OCR`), audio (`Faster-Whisper`), and YouTube transcripts with Groq/Gemini fallback in `Docker` & `LangSmith`.',
+      '- **03 — Azure Demand Forecasting & Capacity Optimization**: Medallion (`Bronze-Silver-Gold`) ETL across `Azure Data Factory`, `Databricks`, `Data Lake Gen2`, and `PySpark`, with automated MAPE selection across 5 models and 4 `Power BI` dashboards.',
+    ].join('\n');
+  }
+
+  if (q.includes('rag') || q.includes('rerank') || q.includes('qdrant')) {
+    return [
+      '**Enterprise AI Code Assistant — RAG Architecture** *(In Progress)*',
+      '- **Ingestion**: PDF Documents → Extraction → Semantic Chunking → `BGE-base` (768d) Embeddings → `Qdrant`',
+      '- **Retrieval**: Top-30 dense candidate recall followed by `BGE Cross-Encoder` reranking',
+      '- **Generation**: Grounded multi-turn responses via `Google Gemini API` with engineered prompts & conversation memory',
+      '- **Roadmap**: Extending toward code-aware repository-level understanding',
+    ].join('\n');
+  }
+
+  if (q.includes('langgraph') || q.includes('agent') || q.includes('multimodal')) {
+    return [
+      '**Multimodal Agentic AI Application**',
+      '- **Orchestration**: `LangGraph` **Planner → Executor → Validator → Response** workflow on `FastAPI`',
+      '- **Modalities**: Text, PDFs (`PyMuPDF`), Images (`Tesseract OCR`), Audio (`Faster-Whisper`), and YouTube transcripts',
+      '- **Reliability & Ops**: `Groq` with `Gemini` backup fallback, `LangSmith` tracing & LLM application evals, containerized in `Docker`',
+    ].join('\n');
+  }
+
+  if (q.includes('azure') || q.includes('forecast') || q.includes('power bi') || q.includes('medallion')) {
+    return [
+      '**Azure Demand Forecasting & Capacity Optimization** *(Oct 2025 – Nov 2025)*',
+      '- **Architecture**: Medallion (`Bronze-Silver-Gold`) ETL across `Azure Data Factory`, `Databricks`, and `Data Lake Gen2` unifying Snowflake, GCP & REST APIs',
+      '- **ML Pipeline**: `PySpark` KPIs + `Prophet`, `XGBoost`, `Random Forest`, `Holt-Winters`, and `ARIMA` with automated MAPE-based selection',
+      '- **Dashboards**: 4 interactive `Power BI` views (*Cloud Summary*, *Regional Analysis*, *Compute Forecast*, *Storage Forecast*)',
+    ].join('\n');
+  }
+
+  if (q.includes('intern') || q.includes('experience') || q.includes('cloudinntech') || q.includes('infosys')) {
+    return [
+      '**Internship Experience**',
+      '- **CloudinnTech — AI & Cloud Intern** *(Jan 2026 – Jun 2026 · Remote)*: Multi-step `n8n` AI automation workflows, webhook-based chatbots, REST API integrations, and JSON-driven responses.',
+      '- **Infosys Springboard — Artificial Intelligence Intern** *(Oct 2025 – Nov 2025 · Remote)*: End-to-end data science workflows, EDA, time-series forecasting (`RMSE`, `MAE`, `MAPE`), Azure ETL (`Data Factory`, `Databricks`, `Data Lake Gen2`, `PySpark`), and `Power BI` dashboards.',
+    ].join('\n');
+  }
+
+  if (q.includes('tech') || q.includes('stack') || q.includes('skill') || q.includes('language')) {
+    return [
+      '**Technical Arsenal**',
+      '- **Generative AI**: RAG, LLMs, Embeddings, Semantic Search, `Qdrant`, `Gemini API`, `LangChain`, `LangGraph`, `LangSmith`, Prompt Engineering',
+      '- **Programming**: `Python`, `SQL` (`MySQL`), `C`, `C++`, `Java`',
+      '- **Machine Learning**: `Scikit-learn`, `Pandas`, `NumPy`, `TensorFlow`, `Matplotlib`, `Seaborn`',
+      '- **Cloud & Data**: `Azure Data Factory`, `Azure Databricks`, `Azure Data Lake Gen2`, `PySpark`',
+      '- **Development**: `React`, `Flask`, `FastAPI`, `Docker`, `REST APIs`, `Git`, `GitHub`, `n8n`, `Power BI`',
+    ].join('\n');
+  }
+
+  if (q.includes('education') || q.includes('college') || q.includes('degree') || q.includes('study')) {
+    return [
+      '**Education**',
+      "- **Degree**: Bachelor of Engineering in Artificial Intelligence & Data Science (`Aug 2023 – Present`)",
+      "- **Institution**: Pune Vidhyarthi Griha's College of Engineering and Technology, Pune, India",
+    ].join('\n');
+  }
+
+  if (q.includes('certif')) {
+    return [
+      '**Verified Certifications**',
+      '- CloudinnTech AI & Cloud Internship Certificate',
+      '- Infosys Springboard AI Internship Certificate',
+      '- Artificial Intelligence Certification',
+      '- Basic Python Certification',
+    ].join('\n');
+  }
+
+  if (q.includes('contact') || q.includes('email') || q.includes('phone') || q.includes('linkedin') || q.includes('hire') || q.includes('reach')) {
+    return [
+      '**Contact Harshal Mahajan**',
+      '- **Email**: harshalsmahajan05@gmail.com',
+      '- **Phone**: +91 8668916598',
+      '- **Location**: Pune, India',
+      '- **LinkedIn**: https://www.linkedin.com/in/harshal260105/',
+      '- **GitHub**: https://github.com/Harshal2605-M',
+      '- **LeetCode**: https://leetcode.com/u/Harshal2613/',
+    ].join('\n');
+  }
+
+  if (q.includes('leetcode') || q.includes('dsa') || q.includes('coding')) {
+    return [
+      '**Competitive Coding & DSA**',
+      '- **LeetCode**: https://leetcode.com/u/Harshal2613/',
+      '- Live solved stats, difficulty breakdown, and 1-year submission calendar are displayed in **Chapter 05 — Code Activity**.',
+    ].join('\n');
+  }
+
+  return [
+    '**Harshal Mahajan — AI & Generative AI Developer** *(Pune, India)*',
+    '- **Education**: B.E. in AI & Data Science at PVGCOET (`Aug 2023 – Present`)',
+    '- **Core Focus**: RAG pipelines, `LangGraph` agentic systems, `Azure` data engineering, and `n8n` AI automations',
+    '- **Try asking**: *"What Generative AI projects has Harshal built?"*, *"Explain his RAG architecture"*, or *"Tell me about his internship experience"*',
+  ].join('\n');
 }

@@ -11,6 +11,80 @@ interface ChatMessage {
   sources?: string[];
 }
 
+function renderInlineFormatting(text: string) {
+  // Split on **bold**, *italic*, `code`, or https:// URLs safely without innerHTML
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|https?:\/\/[^\s)]+)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**')) {
+      return (
+        <strong key={idx} className="font-semibold text-[#F5F5F5]">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('*') && part.endsWith('*') && part.length > 2) {
+      return (
+        <em key={idx} className="italic text-[#AAAAAA]">
+          {part.slice(1, -1)}
+        </em>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`')) {
+      return (
+        <code
+          key={idx}
+          className="rounded border border-[#282828] bg-[#0B0B0B] px-1.5 py-0.5 font-mono text-[11px] text-[#C8FF00]"
+        >
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    if (/^https?:\/\//.test(part)) {
+      const cleanUrl = part.replace(/[.,;]+$/, '');
+      const trailing = part.slice(cleanUrl.length);
+      return (
+        <span key={idx}>
+          <a
+            href={cleanUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[#C8FF00] underline underline-offset-2 hover:text-[#d8ff4d] break-all"
+          >
+            {cleanUrl}
+          </a>
+          {trailing}
+        </span>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
+function FormattedMessage({ content }: { content: string }) {
+  const lines = content.split(/\r?\n/);
+
+  return (
+    <div className="space-y-2 text-sm leading-relaxed text-[#D8D8D8]">
+      {lines.map((rawLine, idx) => {
+        const line = rawLine.trim();
+        if (!line) return <div key={idx} className="h-1" />;
+
+        if (/^[-*•]\s+/.test(line)) {
+          const itemText = line.replace(/^[-*•]\s+/, '');
+          return (
+            <div key={idx} className="flex items-start gap-2.5 pl-1">
+              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[#C8FF00]" />
+              <div className="min-w-0">{renderInlineFormatting(itemText)}</div>
+            </div>
+          );
+        }
+
+        return <p key={idx}>{renderInlineFormatting(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 const LOCAL_DEMO_RESPONSES: Record<string, { answer: string; sources: string[] }> = {
   'what generative ai projects has harshal built?': {
     answer:
@@ -157,7 +231,7 @@ export function AIAssistantSection() {
   return (
     <section
       id="assistant"
-      className="relative border-t border-[#1A1A1A] bg-[#090909] py-24 md:py-32 px-5 md:px-10 lg:pr-56"
+      className="relative border-t border-[#1A1A1A] bg-[#090909] py-16 md:py-24 px-5 md:px-10 lg:pr-52"
     >
       <div className="mx-auto max-w-6xl">
         <motion.div
@@ -261,13 +335,17 @@ export function AIAssistantSection() {
                   )}
 
                   <div
-                    className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                    className={`max-w-[88%] sm:max-w-[82%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
                       msg.role === 'user'
                         ? 'bg-[#C8FF00] text-[#090909] font-medium'
                         : 'border border-[#202020] bg-[#131313] text-[#E5E5E5]'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
+                    {msg.role === 'assistant' ? (
+                      <FormattedMessage content={msg.content} />
+                    ) : (
+                      <p className="whitespace-pre-wrap">{msg.content}</p>
+                    )}
                     {msg.sources && msg.sources.length > 0 && msg.role === 'assistant' && (
                       <div className="mt-2.5 flex flex-wrap gap-1.5 border-t border-[#222222] pt-2">
                         {msg.sources.map((src) => (

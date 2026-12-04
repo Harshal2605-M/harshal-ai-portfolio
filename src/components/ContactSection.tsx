@@ -46,7 +46,7 @@ export function ContactSection() {
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden border-t border-[#1A1A1A] bg-[#090909] pt-24 pb-12 px-5 md:px-10 lg:pr-56"
+      className="relative overflow-hidden border-t border-[#1A1A1A] bg-[#090909] pt-16 md:pt-24 pb-10 px-5 md:px-10 lg:pr-52"
     >
       {/* Subtle animated ambient glow */}
       <motion.div
