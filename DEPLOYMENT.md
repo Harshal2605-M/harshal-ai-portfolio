@@ -35,11 +35,15 @@ git push -u origin main
 2. Import your `harshal-portfolio` repository (Vercel auto-detects **Next.js**).
 3. Add **Environment Variables** in Vercel Project Settings:
    - `GEMINI_API_KEY` = your Google Gemini API key
+   - `QDRANT_URL` = your Qdrant Cloud cluster URL (e.g. `https://<cluster-id>.<region>.aws.cloud.qdrant.io:6333`)
+   - `QDRANT_API_KEY` = your Qdrant Cloud API key
+   - `QDRANT_COLLECTION` = `harshal_portfolio_rag` (optional override)
    - `GITHUB_USERNAME` = `Harshal2605-M`
    - `RESEND_API_KEY` = `re_your_resend_api_key`
    - `RESEND_FROM_EMAIL` = `Portfolio <onboarding@resend.dev>`
    - `CONTACT_TO_EMAIL` = `harshalsmahajan05@gmail.com`
-4. Click **Deploy**.
+4. Run `npm run rag:ingest` locally (pointing to your Qdrant Cloud cluster) before or after deploying so the vector collection is populated.
+5. Click **Deploy**.
 
 ---
 

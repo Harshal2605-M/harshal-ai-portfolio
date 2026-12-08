@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Award, Briefcase, GraduationCap, MapPin } from 'lucide-react';
+import { ArrowUpRight, Award, Briefcase, GraduationCap, MapPin } from 'lucide-react';
 import { CERTIFICATIONS, EDUCATION, EXPERIENCES } from '@/data/portfolioData';
 
 const ROLE_META: Record<string, { duration: string; tags: string[] }> = {
@@ -12,7 +12,18 @@ const ROLE_META: Record<string, { duration: string; tags: string[] }> = {
   },
   'INFOSYS SPRINGBOARD': {
     duration: 'REMOTE · 2 MOS',
-    tags: ['Azure Data Factory', 'Databricks', 'PySpark', 'Power BI', 'Forecasting'],
+    tags: [
+      'Azure Data Factory',
+      'Azure Databricks',
+      'PySpark',
+      'Azure Data Lake Gen2',
+      'Power BI',
+      'Prophet',
+      'XGBoost',
+      'Random Forest',
+      'ARIMA',
+      'Holt-Winters',
+    ],
   },
 };
 
@@ -187,20 +198,55 @@ export function ExperienceSection() {
             </div>
 
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {CERTIFICATIONS.map((cert) => (
-                <div
-                  key={cert.title}
-                  className="rounded-xl border border-[#222222] bg-[#0B0B0B] p-4 transition hover:border-[#C8FF00]/45"
-                >
-                  <span className="font-mono text-[10px] tracking-widest text-[#C8FF00]">
-                    {cert.category}
-                  </span>
-                  <h4 className="mt-1.5 font-display text-sm font-semibold text-[#F5F5F5] leading-snug">
-                    {cert.title}
-                  </h4>
-                  <p className="mt-2 font-mono text-[11px] text-[#888888]">{cert.issuer}</p>
-                </div>
-              ))}
+              {CERTIFICATIONS.map((cert) => {
+                const url = cert.url?.trim();
+                const cardContent = (
+                  <>
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10px] tracking-widest text-[#C8FF00]">
+                          {cert.category}
+                        </span>
+                        {url && (
+                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#666666] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#C8FF00]" />
+                        )}
+                      </div>
+                      <h4 className="mt-1.5 font-display text-sm font-semibold text-[#F5F5F5] leading-snug transition group-hover:text-[#C8FF00]">
+                        {cert.title}
+                      </h4>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-2 font-mono text-[11px]">
+                      <span className="text-[#888888]">{cert.issuer}</span>
+                      {url && (
+                        <span className="text-[10px] text-[#C8FF00]/80 transition group-hover:text-[#C8FF00]">
+                          VIEW CERT
+                        </span>
+                      )}
+                    </div>
+                  </>
+                );
+
+                return url ? (
+                  <a
+                    key={cert.title}
+                    href={url}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label={`View ${cert.title}`}
+                    className="group flex flex-col justify-between rounded-xl border border-[#222222] bg-[#0B0B0B] p-4 transition hover:border-[#C8FF00]/60"
+                  >
+                    {cardContent}
+                  </a>
+                ) : (
+                  <div
+                    key={cert.title}
+                    className="group flex flex-col justify-between rounded-xl border border-[#222222] bg-[#0B0B0B] p-4 transition hover:border-[#C8FF00]/45"
+                  >
+                    {cardContent}
+                  </div>
+                );
+              })}
             </div>
           </motion.div>
         </div>

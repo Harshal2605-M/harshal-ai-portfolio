@@ -1,294 +1,388 @@
-export interface KnowledgeChunk {
-  id: string;
-  title: string;
-  keywords: string[];
-  content: string;
+import {
+  ABOUT_INTERESTS,
+  CERTIFICATIONS,
+  EDUCATION,
+  EXPERIENCES,
+  FEATURED_PROJECTS,
+  PERSONAL_INFO,
+  SKILL_CATEGORIES,
+  type ProjectItem,
+} from '../data/portfolioData';
+import { buildPortfolioRagChunks, type RagDocumentChunk } from './rag/documents';
+import type { RetrievedRagChunk } from './rag/qdrant';
+import { prepareRetrievalQuery, type ValidatedChatTurn } from './rag/queryPrep';
+
+export type KnowledgeChunk = RagDocumentChunk;
+
+export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = buildPortfolioRagChunks();
+
+const STOP_WORDS = new Set([
+  'harshal',
+  'mahajan',
+  'his',
+  'him',
+  'he',
+  'the',
+  'a',
+  'an',
+  'is',
+  'are',
+  'was',
+  'were',
+  'what',
+  'which',
+  'who',
+  'where',
+  'when',
+  'how',
+  'tell',
+  'me',
+  'about',
+  'give',
+  'does',
+  'do',
+  'did',
+  'has',
+  'have',
+  'in',
+  'on',
+  'of',
+  'for',
+  'to',
+  'and',
+  'or',
+  'with',
+]);
+
+function tokenize(text: string): Set<string> {
+  return new Set(text.toLowerCase().match(/[a-z0-9]+/g) ?? []);
 }
 
-export const KNOWLEDGE_CHUNKS: KnowledgeChunk[] = [
-  {
-    id: 'profile',
-    title: 'Profile & Education',
-    keywords: [
-      'harshal',
-      'mahajan',
-      'pune',
-      'education',
-      'college',
-      'degree',
-      'student',
-      'about',
-      'email',
-      'contact',
-      'linkedin',
-      'github',
-    ],
-    content:
-      "Harshal Mahajan is an AI & Generative AI Developer based in Pune, India. He is pursuing a Bachelor of Engineering in Artificial Intelligence & Data Science at Pune Vidhyarthi Griha's College of Engineering and Technology (Aug 2023 – Present). His interests include Generative AI, Large Language Models, Agentic AI, Retrieval-Augmented Generation, Machine Learning, Data Engineering, and Intelligent Automation. Contact: harshalsmahajan05@gmail.com | +91 8668916598 | LinkedIn: https://www.linkedin.com/in/harshal260105/ | GitHub: https://github.com/Harshal2605-M | LeetCode: https://leetcode.com/u/Harshal2613/.",
-  },
-  {
-    id: 'project_01_rag',
-    title: 'Project 01: Enterprise AI Code Assistant',
-    keywords: [
-      'rag',
-      'enterprise',
-      'code',
-      'assistant',
-      'qdrant',
-      'rerank',
-      'cross-encoder',
-      'bge',
-      'pdf',
-      'chunk',
-      'flask',
-      'gemini',
-      'memory',
-    ],
-    content:
-      'Project 01 — Enterprise AI Code Assistant – RAG Pipeline (Status: IN PROGRESS). Full-stack RAG application enabling natural-language queries over enterprise PDF documents using a Flask backend and React + Vite frontend. Uses PDF extraction, chunking, BGE-base 768-dimensional embeddings, Qdrant semantic search, Top-30 candidate retrieval, BGE Cross-Encoder reranking, engineered prompts, and conversation memory with Google Gemini API; currently extending toward code-aware RAG and repository-level code understanding.',
-  },
-  {
-    id: 'project_02_agentic',
-    title: 'Project 02: Multimodal Agentic AI Application',
-    keywords: [
-      'agent',
-      'agentic',
-      'multimodal',
-      'langgraph',
-      'langchain',
-      'langsmith',
-      'groq',
-      'whisper',
-      'ocr',
-      'pymupdf',
-      'tesseract',
-      'youtube',
-      'docker',
-      'fastapi',
-      'planner',
-    ],
-    content:
-      'Project 02 — Multimodal Agentic AI Application (Category: Agentic AI / Multimodal AI). Processes text, PDFs, images, audio, and YouTube content using FastAPI and LangGraph orchestration with a planner-validator-executor workflow and LLM provider fallback (Groq with Gemini backup), plus LangSmith tracing and LLM application evals. Containerized and deployed with Docker, integrating PyMuPDF, Tesseract OCR, Faster-Whisper STT, and transcript extraction.',
-  },
-  {
-    id: 'project_03_azure',
-    title: 'Project 03: Azure Demand Forecasting & Capacity Optimization',
-    keywords: [
-      'azure',
-      'forecast',
-      'forecasting',
-      'demand',
-      'capacity',
-      'databricks',
-      'pyspark',
-      'power bi',
-      'medallion',
-      'snowflake',
-      'gcp',
-      'prophet',
-      'xgboost',
-      'arima',
-      'mape',
-    ],
-    content:
-      'Project 03 — Azure Demand Forecasting & Capacity Optimization System (Oct 2025 – Nov 2025). Built using Medallion (Bronze-Silver-Gold) architecture across Azure Data Factory, Azure Databricks, and Azure Data Lake Gen2, unifying Snowflake, GCP, and REST API sources. PySpark feature pipelines compute region- and service-level KPIs; Prophet, XGBoost, Random Forest, Holt-Winters, and ARIMA models with automated MAPE-based selection generate daily and 12-month forecasts across four Power BI dashboards (Cloud Summary, Regional Analysis, Compute Forecast, Storage Forecast).',
-  },
-  {
-    id: 'experience_cloudinntech',
-    title: 'Experience: CloudinnTech',
-    keywords: [
-      'cloudinntech',
-      'internship',
-      'intern',
-      'n8n',
-      'webhook',
-      'chatbot',
-      'automation',
-      'rest',
-      'json',
-    ],
-    content:
-      '01 — CloudinnTech (Remote): AI & Cloud Intern (January 2026 – June 2026). Key work: AI-powered multi-step automation workflows using n8n, AI chatbot systems on a webhook-based architecture, JSON-driven response generation, and REST API integrations.',
-  },
-  {
-    id: 'experience_infosys',
-    title: 'Experience: Infosys Springboard',
-    keywords: [
-      'infosys',
-      'springboard',
-      'internship',
-      'intern',
-      'eda',
-      'data science',
-      'azure',
-      'power bi',
-      'forecasting',
-    ],
-    content:
-      '02 — Infosys Springboard (Remote): Artificial Intelligence Intern (October 2025 – November 2025). Key work: End-to-end data science workflows, exploratory data analysis, time-series forecasting evaluated with RMSE, MAE, and MAPE, scalable ETL with Azure Data Factory, Databricks, Data Lake Gen2, and PySpark, and Power BI dashboards.',
-  },
-  {
-    id: 'skills',
-    title: 'Technical Arsenal & Certifications',
-    keywords: [
-      'skills',
-      'technologies',
-      'stack',
-      'python',
-      'sql',
-      'c++',
-      'java',
-      'react',
-      'tensorflow',
-      'scikit',
-      'docker',
-      'certifications',
-      'certificate',
-    ],
-    content:
-      'Technical Arsenal — Generative AI: RAG, LLMs, Embeddings, Semantic Search, Qdrant, Gemini API, LangChain, LangGraph, LangSmith, Prompt Engineering. Programming: Python, SQL (MySQL), C, C++, Java. Machine Learning: Scikit-learn, Pandas, NumPy, TensorFlow, Matplotlib, Seaborn. Cloud & Data: Azure Data Factory, Azure Databricks, Azure Data Lake Gen2, PySpark. Development: React, Flask, FastAPI, Docker, REST APIs, Git, GitHub, n8n, Power BI. Certifications: CloudinnTech AI & Cloud Internship Certificate, Infosys Springboard AI Internship Certificate, Artificial Intelligence Certification, Basic Python Certification.',
-  },
-];
+export function lexicalRetrieveChunks(
+  query: string,
+  history: ValidatedChatTurn[] = [],
+  topK = 4
+): RetrievedRagChunk[] {
+  const prepared = prepareRetrievalQuery(query, history);
+  const queryTokens = tokenize(prepared.standaloneQuery);
+  const lowerStandalone = prepared.standaloneQuery.toLowerCase();
 
-export function retrieveChunks(query: string, topK = 3): KnowledgeChunk[] {
-  const lowerQuery = query.toLowerCase();
-  const tokens = new Set(lowerQuery.match(/[a-z0-9]+/g) ?? []);
-
-  const scored = KNOWLEDGE_CHUNKS.map((chunk) => {
-    const chunkTokens = new Set(chunk.content.toLowerCase().match(/[a-z0-9]+/g) ?? []);
-    const keywordHits = chunk.keywords.reduce(
-      (sum, kw) => (lowerQuery.includes(kw) ? sum + 3 : sum),
-      0
+  let candidates = KNOWLEDGE_CHUNKS;
+  if (prepared.filter?.project_number) {
+    const projectChunks = candidates.filter(
+      (c) => c.project_number === prepared.filter?.project_number
     );
-    let overlapHits = 0;
-    for (const token of tokens) {
-      if (chunkTokens.has(token)) overlapHits += 1;
+    if (projectChunks.length > 0) {
+      candidates = projectChunks;
     }
-    return { score: keywordHits + overlapHits, chunk };
+  } else if (prepared.filter?.category) {
+    const categoryChunks = candidates.filter((c) => c.category === prepared.filter?.category);
+    if (categoryChunks.length > 0) {
+      candidates = categoryChunks;
+    }
+  } else if (/\b(intern|internship|internships)\b/i.test(lowerStandalone)) {
+    const expChunks = candidates.filter((c) => c.category === 'experience');
+    if (expChunks.length > 0) {
+      candidates = expChunks;
+    }
+  }
+
+  const scored = candidates.map((chunk) => {
+    const chunkTokens = tokenize(`${chunk.title} ${chunk.content}`);
+    let keywordScore = 0;
+
+    for (const kw of chunk.keywords) {
+      const kwTokens = kw.toLowerCase().match(/[a-z0-9]+/g) ?? [];
+      if (kwTokens.length === 0) continue;
+      if (kwTokens.length === 1) {
+        if (queryTokens.has(kwTokens[0])) keywordScore += 3;
+      } else {
+        const phraseRe = new RegExp(`\\b${kwTokens.join('\\s+')}\\b`, 'i');
+        if (phraseRe.test(lowerStandalone)) keywordScore += 4;
+      }
+    }
+
+    let overlapScore = 0;
+    for (const token of queryTokens) {
+      if (
+        !STOP_WORDS.has(token) &&
+        (token.length >= 3 || token === 'ai' || token === 'ml' || token === 'c') &&
+        chunkTokens.has(token)
+      ) {
+        overlapScore += 1;
+      }
+    }
+
+    const totalScore = keywordScore + overlapScore;
+    return { chunk, totalScore };
   });
 
-  scored.sort((a, b) => b.score - a.score);
-  const selected = scored.filter((item) => item.score > 0).slice(0, topK).map((i) => i.chunk);
-  return selected.length > 0 ? selected : KNOWLEDGE_CHUNKS.slice(0, 2);
+  scored.sort((a, b) => b.totalScore - a.totalScore);
+
+  const maxPossible = Math.max(1, scored[0]?.totalScore ?? 1);
+  return scored
+    .filter((item) => item.totalScore >= 2)
+    .slice(0, topK)
+    .map(({ chunk, totalScore }) => ({
+      document_id: chunk.document_id,
+      title: chunk.title,
+      category: chunk.category,
+      project_number: chunk.project_number,
+      source_file: chunk.source_file,
+      status: chunk.status,
+      last_updated: chunk.last_updated,
+      chunk_index: chunk.chunk_index,
+      total_chunks: chunk.total_chunks,
+      content: chunk.content,
+      score: Number((totalScore / (maxPossible + 2)).toFixed(3)),
+    }));
 }
 
-export function buildDemoAnswer(query: string, _chunks: KnowledgeChunk[]): string {
-  const q = query.trim().toLowerCase();
+function formatProjectReply(project: ProjectItem, focusQuery: string): string {
+  const q = focusQuery.toLowerCase();
+  const statusLine =
+    project.number === '03'
+      ? 'IN PROGRESS — M1–M5 completed; M6 database integration planned'
+      : project.status;
+
+  if (/\b(arch|pipeline|workflow|flow|steps?|how\s+does)\b/.test(q)) {
+    return [
+      `**Project ${project.number} — ${project.name} (Architecture)** *(${statusLine})*`,
+      ...project.architecture.map(
+        (step, idx) => `- **${idx + 1}. ${step.label}** *(${step.tag})*: ${step.detail}`
+      ),
+    ].join('\n');
+  }
+
+  if (/\b(tech|stack|tools?|libraries|framework|use|built\s+with)\b/.test(q)) {
+    return [
+      `**Project ${project.number} — ${project.name} (Tech Stack)** *(${statusLine})*`,
+      `- **Technologies**: ${project.technologies.map((t) => `\`${t}\``).join(', ')}`,
+      `- **Category**: ${project.category}`,
+      ...(project.githubUrl ? [`- **GitHub**: ${project.githubUrl}`] : []),
+      ...(project.liveDemoUrl ? [`- **Live Demo**: ${project.liveDemoUrl}`] : []),
+    ].join('\n');
+  }
+
+  return [
+    `**Project ${project.number} — ${project.name}** *(${statusLine})*`,
+    `- **Overview**: ${project.description}`,
+    `- **Technologies**: ${project.technologies.map((t) => `\`${t}\``).join(', ')}`,
+    `- **Key Highlights**: ${project.highlights.slice(0, 4).join('; ')}`,
+    ...(project.githubUrl ? [`- **GitHub**: ${project.githubUrl}`] : []),
+    ...(project.liveDemoUrl ? [`- **Live Demo**: ${project.liveDemoUrl}`] : []),
+  ].join('\n');
+}
+
+const UNLISTED_ATTRIBUTE_RE =
+  /\b(cgpa|gpa|sgpa|marks|percentage|scorecard|salary|ctc|compensation|age|birth\w*|dob|address|home\s+address|hobby|hobbies|married|marital|parents?|family)\b/i;
+
+function canChunksAnswerQuery(
+  query: string,
+  chunks: Pick<RetrievedRagChunk, 'title' | 'content'>[]
+): boolean {
+  if (chunks.length === 0 || UNLISTED_ATTRIBUTE_RE.test(query)) {
+    return false;
+  }
+
+  const meaningfulTokens = Array.from(tokenize(query)).filter(
+    (t) => t.length >= 3 && !STOP_WORDS.has(t)
+  );
+  if (meaningfulTokens.length === 0) {
+    return true;
+  }
+
+  const combinedText = chunks
+    .map((c) => `${c.title} ${c.content}`)
+    .join(' ')
+    .toLowerCase();
+  const chunkTokenSet = tokenize(combinedText);
+
+  return meaningfulTokens.some((token) => chunkTokenSet.has(token));
+}
+
+function formatAnswerFromChunks(
+  chunks: Pick<RetrievedRagChunk, 'title' | 'content'>[]
+): string {
+  return [
+    '**Verified Portfolio Context**',
+    ...chunks.slice(0, 3).map((chunk) => {
+      const summaryLines = chunk.content
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean)
+        .slice(0, 4)
+        .join(' · ');
+      return `- **${chunk.title}**: ${summaryLines}`;
+    }),
+  ].join('\n');
+}
+
+export function buildDemoAnswer(
+  query: string,
+  chunks: Pick<RetrievedRagChunk, 'title' | 'content'>[] = [],
+  history: ValidatedChatTurn[] = []
+): string {
+  const trimmed = query.trim();
+  const q = trimmed.toLowerCase();
 
   // Greetings
   if (/^(hi|hello|hey|hii+|hola|namaste|good\s+(morning|afternoon|evening))[\s!.,?]*$/i.test(q)) {
     return [
       "Hi! I'm **ASK HARSHAL AI**.",
-      'I can help you explore Harshal Mahajan’s verified work:',
-      '- **Projects**: Enterprise RAG Code Assistant, Multimodal LangGraph Agent, Azure Demand Forecasting',
+      "I can help you explore Harshal Mahajan's verified portfolio:",
+      `- **Projects (${FEATURED_PROJECTS.length})**: Enterprise AI Code Assistant, Multimodal Agentic AI, MLPilot (In Progress), Power BI MCP AI Analyst, Azure Demand Forecasting, and Basket Lane`,
       '- **Internships**: CloudinnTech (AI & Cloud) and Infosys Springboard (AI)',
-      '- **Skills & Profiles**: GenAI stack, Education, Certifications, GitHub & LeetCode',
+      '- **Skills & Credentials**: Technical stack, Education, Certifications, GitHub & LeetCode',
     ].join('\n');
   }
 
-  // Projects overview
+  if (UNLISTED_ATTRIBUTE_RE.test(trimmed)) {
+    return [
+      '**Verified Portfolio Scope**',
+      `- That specific detail is not listed in Harshal Mahajan's verified portfolio data.`,
+      `- **Available Topics**: 6 Featured AI/ML Projects (including MLPilot, Power BI MCP AI Analyst, Basket Lane, Azure Demand Forecasting, Multimodal Agent, Enterprise AI Code Assistant), CloudinnTech & Infosys Springboard internships, Technical Skills, Education, and Certifications.`,
+    ].join('\n');
+  }
+
+  const prepared = prepareRetrievalQuery(trimmed, history);
+
+  // Specific project match (including follow-ups resolved via history)
+  if (prepared.resolvedProjectNumber) {
+    const project = FEATURED_PROJECTS.find(
+      (p) => p.number === prepared.resolvedProjectNumber
+    );
+    if (project) {
+      return formatProjectReply(project, trimmed);
+    }
+  }
+
+  // Projects overview (all 6 canonical projects)
+  if (/\b(projects?|built|interesting|portfolio|work)\b/.test(q)) {
+    return [
+      `**Harshal's Featured Projects (${FEATURED_PROJECTS.length})**`,
+      ...FEATURED_PROJECTS.map((p) => {
+        const statusTag =
+          p.number === '03'
+            ? 'In Progress · M1–M5 done, M6 planned'
+            : p.status === 'IN PROGRESS'
+              ? 'In Progress'
+              : 'Complete';
+        return `- **${p.number} — ${p.name}** *(${statusTag})*: ${p.category} (${p.technologies.slice(0, 5).map((t) => `\`${t}\``).join(', ')})`;
+      }),
+    ].join('\n');
+  }
+
+  // Broad AI/ML experience (covers both internships & AI/ML projects) vs internship-specific
   if (
-    (q.includes('project') || q.includes('built') || q.includes('interesting')) &&
-    !q.includes('azure') &&
-    !q.includes('rag architecture')
+    /\bexperience\b/.test(q) &&
+    /\b(ai|ml|machine\s+learning|generative|genai|rag|agentic|data)\b/.test(q) &&
+    !/\b(intern|internship|internships|cloudinntech|infosys|springboard)\b/.test(q)
   ) {
     return [
-      '**Harshal’s Featured AI & Data Projects**',
-      '- **01 — Enterprise AI Code Assistant** *(In Progress)*: Full-stack RAG (`Flask`, `React`, `Qdrant`, `Gemini API`) with BGE-base 768d embeddings, Top-30 retrieval, BGE Cross-Encoder reranking, and conversation memory.',
-      '- **02 — Multimodal Agentic AI Application**: `FastAPI` + `LangGraph` Planner-Executor-Validator agent supporting text, PDFs (`PyMuPDF`), images (`Tesseract OCR`), audio (`Faster-Whisper`), and YouTube transcripts with Groq/Gemini fallback in `Docker` & `LangSmith`.',
-      '- **03 — Azure Demand Forecasting & Capacity Optimization**: Medallion (`Bronze-Silver-Gold`) ETL across `Azure Data Factory`, `Databricks`, `Data Lake Gen2`, and `PySpark`, with automated MAPE selection across 5 models and 4 `Power BI` dashboards.',
+      '**AI & ML Experience**',
+      ...EXPERIENCES.map(
+        (exp) =>
+          `- **Internship — ${exp.company} (${exp.role})** *(${exp.period})*: ${exp.highlights.slice(0, 2).join(' ')}`
+      ),
+      `- **Applied AI/ML Projects (${FEATURED_PROJECTS.length})**: ${FEATURED_PROJECTS.map((p) =>
+        p.number === '03'
+          ? `${p.name} (In Progress · M1–M5 done, M6 planned)`
+          : `${p.name} (${p.status === 'IN PROGRESS' ? 'In Progress' : 'Complete'})`
+      ).join(', ')}`,
     ].join('\n');
   }
 
-  if (q.includes('rag') || q.includes('rerank') || q.includes('qdrant')) {
-    return [
-      '**Enterprise AI Code Assistant — RAG Architecture** *(In Progress)*',
-      '- **Ingestion**: PDF Documents → Extraction → Semantic Chunking → `BGE-base` (768d) Embeddings → `Qdrant`',
-      '- **Retrieval**: Top-30 dense candidate recall followed by `BGE Cross-Encoder` reranking',
-      '- **Generation**: Grounded multi-turn responses via `Google Gemini API` with engineered prompts & conversation memory',
-      '- **Roadmap**: Extending toward code-aware repository-level understanding',
-    ].join('\n');
-  }
-
-  if (q.includes('langgraph') || q.includes('agent') || q.includes('multimodal')) {
-    return [
-      '**Multimodal Agentic AI Application**',
-      '- **Orchestration**: `LangGraph` **Planner → Executor → Validator → Response** workflow on `FastAPI`',
-      '- **Modalities**: Text, PDFs (`PyMuPDF`), Images (`Tesseract OCR`), Audio (`Faster-Whisper`), and YouTube transcripts',
-      '- **Reliability & Ops**: `Groq` with `Gemini` backup fallback, `LangSmith` tracing & LLM application evals, containerized in `Docker`',
-    ].join('\n');
-  }
-
-  if (q.includes('azure') || q.includes('forecast') || q.includes('power bi') || q.includes('medallion')) {
-    return [
-      '**Azure Demand Forecasting & Capacity Optimization** *(Oct 2025 – Nov 2025)*',
-      '- **Architecture**: Medallion (`Bronze-Silver-Gold`) ETL across `Azure Data Factory`, `Databricks`, and `Data Lake Gen2` unifying Snowflake, GCP & REST APIs',
-      '- **ML Pipeline**: `PySpark` KPIs + `Prophet`, `XGBoost`, `Random Forest`, `Holt-Winters`, and `ARIMA` with automated MAPE-based selection',
-      '- **Dashboards**: 4 interactive `Power BI` views (*Cloud Summary*, *Regional Analysis*, *Compute Forecast*, *Storage Forecast*)',
-    ].join('\n');
-  }
-
-  if (q.includes('intern') || q.includes('experience') || q.includes('cloudinntech') || q.includes('infosys')) {
+  if (/\b(intern|internship|internships|experience|cloudinntech|infosys|springboard)\b/.test(q)) {
     return [
       '**Internship Experience**',
-      '- **CloudinnTech — AI & Cloud Intern** *(Jan 2026 – Jun 2026 · Remote)*: Multi-step `n8n` AI automation workflows, webhook-based chatbots, REST API integrations, and JSON-driven responses.',
-      '- **Infosys Springboard — Artificial Intelligence Intern** *(Oct 2025 – Nov 2025 · Remote)*: End-to-end data science workflows, EDA, time-series forecasting (`RMSE`, `MAE`, `MAPE`), Azure ETL (`Data Factory`, `Databricks`, `Data Lake Gen2`, `PySpark`), and `Power BI` dashboards.',
+      ...EXPERIENCES.map(
+        (exp) =>
+          `- **${exp.company} — ${exp.role}** *(${exp.period})*: ${exp.highlights.slice(0, 2).join(' ')}`
+      ),
     ].join('\n');
   }
 
-  if (q.includes('tech') || q.includes('stack') || q.includes('skill') || q.includes('language')) {
+  if (/\b(tech|stack|skill|skills|tools|language|languages)\b/.test(q)) {
     return [
-      '**Technical Arsenal**',
-      '- **Generative AI**: RAG, LLMs, Embeddings, Semantic Search, `Qdrant`, `Gemini API`, `LangChain`, `LangGraph`, `LangSmith`, Prompt Engineering',
-      '- **Programming**: `Python`, `SQL` (`MySQL`), `C`, `C++`, `Java`',
-      '- **Machine Learning**: `Scikit-learn`, `Pandas`, `NumPy`, `TensorFlow`, `Matplotlib`, `Seaborn`',
-      '- **Cloud & Data**: `Azure Data Factory`, `Azure Databricks`, `Azure Data Lake Gen2`, `PySpark`',
-      '- **Development**: `React`, `Flask`, `FastAPI`, `Docker`, `REST APIs`, `Git`, `GitHub`, `n8n`, `Power BI`',
+      '**Technical Skills**',
+      ...SKILL_CATEGORIES.map(
+        (cat) => `- **${cat.title}**: ${cat.skills.map((s) => `\`${s}\``).join(', ')}`
+      ),
     ].join('\n');
   }
 
-  if (q.includes('education') || q.includes('college') || q.includes('degree') || q.includes('study')) {
+  if (/\b(education|educational|college|degree|study|university|pvgcoet)\b/.test(q)) {
     return [
       '**Education**',
-      "- **Degree**: Bachelor of Engineering in Artificial Intelligence & Data Science (`Aug 2023 – Present`)",
-      "- **Institution**: Pune Vidhyarthi Griha's College of Engineering and Technology, Pune, India",
+      `- **Degree**: ${EDUCATION.degree} in ${EDUCATION.major} (\`${EDUCATION.period}\`)`,
+      `- **Institution**: ${EDUCATION.institution}, ${PERSONAL_INFO.location}`,
     ].join('\n');
   }
 
-  if (q.includes('certif')) {
+  if (/\b(certif|certificate|certificates|certifications|credential|credentials)\b/.test(q)) {
     return [
-      '**Verified Certifications**',
-      '- CloudinnTech AI & Cloud Internship Certificate',
-      '- Infosys Springboard AI Internship Certificate',
-      '- Artificial Intelligence Certification',
-      '- Basic Python Certification',
+      '**Certifications**',
+      ...CERTIFICATIONS.map((c) => `- **${c.title}** *(${c.issuer})* — ${c.url}`),
     ].join('\n');
   }
 
-  if (q.includes('contact') || q.includes('email') || q.includes('phone') || q.includes('linkedin') || q.includes('hire') || q.includes('reach')) {
+  if (/\b(contact|email|phone|linkedin|github|hire|reach)\b/.test(q)) {
     return [
       '**Contact Harshal Mahajan**',
-      '- **Email**: harshalsmahajan05@gmail.com',
-      '- **Phone**: +91 8668916598',
-      '- **Location**: Pune, India',
-      '- **LinkedIn**: https://www.linkedin.com/in/harshal260105/',
-      '- **GitHub**: https://github.com/Harshal2605-M',
-      '- **LeetCode**: https://leetcode.com/u/Harshal2613/',
+      `- **Email**: ${PERSONAL_INFO.email}`,
+      `- **Phone**: ${PERSONAL_INFO.phone}`,
+      `- **Location**: ${PERSONAL_INFO.location}`,
+      `- **LinkedIn**: ${PERSONAL_INFO.linkedinUrl}`,
+      `- **GitHub**: ${PERSONAL_INFO.githubUrl}`,
+      `- **LeetCode**: ${PERSONAL_INFO.leetcodeUrl}`,
     ].join('\n');
   }
 
-  if (q.includes('leetcode') || q.includes('dsa') || q.includes('coding')) {
+  if (/\b(leetcode|dsa|coding)\b/.test(q)) {
     return [
       '**Competitive Coding & DSA**',
-      '- **LeetCode**: https://leetcode.com/u/Harshal2613/',
+      `- **LeetCode**: ${PERSONAL_INFO.leetcodeUrl}`,
       '- Live solved stats, difficulty breakdown, and 1-year submission calendar are displayed in **Chapter 05 — Code Activity**.',
     ].join('\n');
   }
 
+  // Areas of expertise / focus domains
+  if (/\b(expertise|focus|specializ\w*|areas?|domains?)\b/.test(q)) {
+    return [
+      '**Harshal Mahajan — Areas of Expertise**',
+      `- **Role**: ${PERSONAL_INFO.role}`,
+      `- **Core Focus Areas**: ${ABOUT_INTERESTS.join(', ')}`,
+      ...SKILL_CATEGORIES.map(
+        (cat) => `- **${cat.title}**: ${cat.skills.map((s) => `\`${s}\``).join(', ')}`
+      ),
+    ].join('\n');
+  }
+
+  // Profile / professional introduction / general "Tell me about Harshal"
+  if (
+    /\b(about|who\s+is|harshal|mahajan|intro|introduction|bio|background|summary|profile|overview|yourself|himself)\b/.test(
+      q
+    )
+  ) {
+    return [
+      `**${PERSONAL_INFO.name} — ${PERSONAL_INFO.role}** *(${PERSONAL_INFO.location})*`,
+      `- **Introduction**: ${PERSONAL_INFO.intro}`,
+      `- **Education**: ${EDUCATION.degree} in ${EDUCATION.major} at ${EDUCATION.institution} (\`${EDUCATION.period}\`)`,
+      `- **Core Focus Areas**: ${ABOUT_INTERESTS.join(', ')}`,
+      `- **Experience & Projects**: ${EXPERIENCES.length} internships (${EXPERIENCES.map((e) => e.company).join(' & ')}) and ${FEATURED_PROJECTS.length} featured projects across RAG, Agentic AI, BI/MCP, and Cloud ML`,
+      `- **Availability**: ${PERSONAL_INFO.availability}`,
+    ].join('\n');
+  }
+
+  // Synthesize from retrieved chunks when available and relevant
+  if (canChunksAnswerQuery(trimmed, chunks)) {
+    return formatAnswerFromChunks(chunks);
+  }
+
   return [
-    '**Harshal Mahajan — AI & Generative AI Developer** *(Pune, India)*',
-    '- **Education**: B.E. in AI & Data Science at PVGCOET (`Aug 2023 – Present`)',
-    '- **Core Focus**: RAG pipelines, `LangGraph` agentic systems, `Azure` data engineering, and `n8n` AI automations',
-    '- **Try asking**: *"What Generative AI projects has Harshal built?"*, *"Explain his RAG architecture"*, or *"Tell me about his internship experience"*',
+    '**Verified Portfolio Scope**',
+    `- That specific detail is not listed in Harshal Mahajan's verified portfolio data.`,
+    `- **Available Topics**: 6 Featured AI/ML Projects (including MLPilot, Power BI MCP AI Analyst, Basket Lane, Azure Demand Forecasting, Multimodal Agent, Enterprise AI Code Assistant), CloudinnTech & Infosys Springboard internships, Technical Skills, Education, and Certifications.`,
   ].join('\n');
 }

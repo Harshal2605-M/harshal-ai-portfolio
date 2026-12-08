@@ -7,19 +7,19 @@ import { ABOUT_INTERESTS, JOURNEY_TIMELINE, PERSONAL_INFO } from '../data/portfo
 
 const INTEREST_NOTES: Record<string, string> = {
   'Generative AI':
-    'Building end-to-end LLM applications with Google Gemini, Groq, engineered prompts, and evaluation pipelines.',
+    'Developing AI applications using LLM APIs, prompt engineering, and generative AI workflows.',
   'Large Language Models':
-    'Integrating Gemini and Groq APIs with structured JSON outputs, provider fallback, and multi-turn memory.',
+    'Working with LLMs, model integration, embeddings, context management, and response generation.',
   'Agentic AI':
-    'Orchestrating Planner → Executor → Validator workflows in LangGraph with LangSmith tracing and evals.',
+    'Building AI agents with workflow orchestration, tool integration, and task execution.',
   'Retrieval-Augmented Generation':
-    'Designing BGE-base 768d embedding pipelines, Qdrant semantic search, Top-30 retrieval, and Cross-Encoder reranking.',
+    'Developing document-based question-answering systems using embeddings, vector databases, and retrieval pipelines.',
   'Machine Learning':
-    'Training and evaluating Prophet, XGBoost, Random Forest, Holt-Winters, and ARIMA models with RMSE, MAE, and MAPE.',
+    'Applying machine learning algorithms to data preprocessing, model training, prediction, and evaluation.',
   'Data Engineering':
-    'Engineering Bronze-Silver-Gold Medallion ETL pipelines in Azure Data Factory, Databricks, Data Lake Gen2, and PySpark.',
+    'Building data pipelines using Azure Data Factory, Databricks, PySpark, and data transformation workflows.',
   'Intelligent Automation':
-    'Developing multi-step n8n AI workflows, webhook-driven chatbots, and REST API integrations.',
+    'Creating automated workflows using n8n, webhooks, APIs, and AI-powered integrations.',
 };
 
 export function AboutSection() {
@@ -61,17 +61,25 @@ export function AboutSection() {
             className="lg:col-span-6 space-y-6"
           >
             <div className="space-y-4 text-base md:text-lg leading-relaxed text-[#999999]">
+              
               <p>
-                I&apos;m <span className="text-[#F5F5F5] font-medium">Harshal Mahajan</span>, an{' '}
-                <span className="text-[#F5F5F5]">Artificial Intelligence &amp; Data Science</span>{' '}
-                student based in {PERSONAL_INFO.location}, focused on Generative AI application
-                development, RAG pipelines, and LLM integrations.
+                {"I'm "}
+                <span className="text-[#F5F5F5] font-medium">
+                  Harshal Mahajan
+                </span>
+                {", an "}
+                <span className="text-[#F5F5F5]">
+                  Artificial Intelligence and Data Science
+                </span>
+                {" undergraduate interested in building practical solutions using Artificial Intelligence and Machine Learning."}
               </p>
               <p>
-                Experienced across the full ML and data lifecycle—from BGE-reranked RAG assistants
-                and LangGraph multimodal agents to Azure Medallion forecasting pipelines and n8n
-                production automations.
+                My work spans Machine Learning, Generative AI, Retrieval-Augmented Generation,
+                and Agentic AI. I have worked on AI-powered applications, multimodal AI
+                workflows, and cloud-based data engineering solutions, combining
+                experimentation and software development to solve real-world problems.
               </p>
+
             </div>
 
             {/* Interactive Core Interests Matrix */}
@@ -116,12 +124,12 @@ export function AboutSection() {
             {/* Factual Personal Stats (Strictly from verified resume info) */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
               <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4 transition hover:border-[#C8FF00]/40">
-                <p className="font-display text-2xl md:text-3xl font-bold text-[#F5F5F5]">03</p>
-                <p className="mt-1 font-mono text-[11px] text-[#999999]">FEATURED AI SYSTEMS</p>
+                <p className="font-display text-2xl md:text-3xl font-bold text-[#F5F5F5]">06</p>
+                <p className="mt-1 font-mono text-[11px] text-[#999999]">FEATURED PROJECTS</p>
               </div>
               <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4 transition hover:border-[#C8FF00]/40">
                 <p className="font-display text-2xl md:text-3xl font-bold text-[#C8FF00]">02</p>
-                <p className="mt-1 font-mono text-[11px] text-[#999999]">AI &amp; CLOUD INTERNSHIPS</p>
+                <p className="mt-1 font-mono text-[11px] text-[#999999]">INTERNSHIPS</p>
               </div>
               <div className="rounded-xl border border-[#1E1E1E] bg-[#111111] p-4 transition hover:border-[#C8FF00]/40">
                 <p className="font-display text-2xl md:text-3xl font-bold text-[#F5F5F5]">04</p>

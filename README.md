@@ -14,7 +14,7 @@ An editorial, chapter-based full-stack developer portfolio for **Harshal Mahajan
 - **Live Code Activity (`/#activity`)**:
   - **GitHub**: Real-time `PUBLIC REPOS`, `STARS EARNED`, `FOLLOWERS`, 52-week contributions heatmap, Monthly Contribution Trend bar graph, Top Repositories, Language Mix, and Recent Public Events (with 5-min server cache + optional `GITHUB_TOKEN`).
   - **LeetCode (`Harshal2613`)**: Real-time SVG Difficulty Donut Ring, Easy/Medium/Hard progress bars, Global Rank, and month-grouped 1-year Submission Calendar (`Total active days`, `Max streak`).
-- **ASK HARSHAL AI (`/#assistant`)**: Grounded RAG Q&A via `@google/genai` (`gemini-2.5-flash`) with conversation history, **CLEAR** button, and verified Demo Mode fallback when `GEMINI_API_KEY` is omitted.
+- **ASK HARSHAL AI (`/#assistant`)**: Genuine embedding-based RAG powered by **Google Gemini** (`gemini-embedding-001` 768d + `gemini-2.5-flash`) and **Qdrant Cloud** vector similarity search, with conversation-aware follow-up resolution, strict grounding/validation, **CLEAR** button, and verified lexical/demo fallback when credentials are omitted.
 - **1-Page Print-Ready Resume (`/#resume`)**: Accessible from Hero and navbar with **Hire me ↗**, **PDF version ↗** (`/Gen_AI_Resume.pdf`), and single-page A4 **Print** styling.
 - **Contact (`/#contact`)**: Direct links (Email, Phone, LinkedIn, GitHub, LeetCode) and Resend HTTP API contact form.
 
@@ -38,7 +38,10 @@ Harshal_Portfolio/
 │   │   └── page.tsx                # Main portfolio page & hash URL sync
 │   ├── components/                 # Interactive UI & chapter sections
 │   ├── data/portfolioData.ts       # Verified portfolio data
-│   └── lib/knowledgeBase.ts        # Grounded RAG chunks & demo fallback
+│   └── lib/
+│       ├── knowledgeBase.ts        # Canonical RAG documents & lexical/demo fallback
+│       └── rag/                    # Config, chunker, Gemini embeddings, Qdrant client, query prep & ingestion
+├── scripts/ingest-rag.mjs          # CLI script to inspect/upsert RAG vectors into Qdrant Cloud
 ├── .env.example
 ├── next.config.ts
 ├── postcss.config.mjs
@@ -50,7 +53,9 @@ Harshal_Portfolio/
 ```powershell
 npm install
 copy .env.example .env.local
-# Add GEMINI_API_KEY, RESEND_API_KEY, and optional GITHUB_TOKEN in .env.local
+# Add GEMINI_API_KEY, QDRANT_URL, QDRANT_API_KEY, RESEND_API_KEY, and optional GITHUB_TOKEN in .env.local
+npm run rag:check   # Dry-run: preview chunked documents from src/data/portfolioData.ts
+npm run rag:ingest  # Embed & upsert portfolio vectors into Qdrant Cloud
 npm run dev
 ```
 

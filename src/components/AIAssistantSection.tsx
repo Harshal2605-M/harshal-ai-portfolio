@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { motion } from 'framer-motion';
 import { Bot, RotateCcw, Send, Sparkles, Terminal, User } from 'lucide-react';
 import { AI_EXAMPLE_QUESTIONS } from '../data/portfolioData';
+import { buildDemoAnswer, lexicalRetrieveChunks } from '../lib/knowledgeBase';
 
 interface ChatMessage {
   role: 'user' | 'assistant';
@@ -12,9 +13,25 @@ interface ChatMessage {
 }
 
 function renderInlineFormatting(text: string) {
-  // Split on **bold**, *italic*, `code`, or https:// URLs safely without innerHTML
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|https?:\/\/[^\s)]+)/g);
+  // Split on [label](url), **bold**, *italic*, `code`, or https:// URLs safely without innerHTML
+  const parts = text.split(
+    /(\[[^\]]+\]\(https?:\/\/[^\s)]+\)|\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`|https?:\/\/[^\s)]+)/g
+  );
   return parts.map((part, idx) => {
+    const mdLinkMatch = part.match(/^\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)$/);
+    if (mdLinkMatch) {
+      return (
+        <a
+          key={idx}
+          href={mdLinkMatch[2]}
+          target="_blank"
+          rel="noreferrer"
+          className="text-[#C8FF00] underline underline-offset-2 hover:text-[#d8ff4d] break-all"
+        >
+          {mdLinkMatch[1]}
+        </a>
+      );
+    }
     if (part.startsWith('**') && part.endsWith('**')) {
       return (
         <strong key={idx} className="font-semibold text-[#F5F5F5]">
@@ -69,6 +86,15 @@ function FormattedMessage({ content }: { content: string }) {
         const line = rawLine.trim();
         if (!line) return <div key={idx} className="h-1" />;
 
+        if (/^#{1,4}\s+/.test(line)) {
+          const headingText = line.replace(/^#{1,4}\s+/, '');
+          return (
+            <p key={idx} className="font-semibold text-[#F5F5F5]">
+              {renderInlineFormatting(headingText)}
+            </p>
+          );
+        }
+
         if (/^[-*•]\s+/.test(line)) {
           const itemText = line.replace(/^[-*•]\s+/, '');
           return (
@@ -85,73 +111,10 @@ function FormattedMessage({ content }: { content: string }) {
   );
 }
 
-const LOCAL_DEMO_RESPONSES: Record<string, { answer: string; sources: string[] }> = {
-  'what generative ai projects has harshal built?': {
-    answer:
-      'Harshal has built two major Generative AI systems: (1) Enterprise AI Code Assistant — a full-stack RAG application using Python, Flask, React, Google Gemini API, Qdrant, and Sentence Transformers with Top-30 retrieval, Cross-Encoder reranking, and conversation memory (currently in progress toward code-aware repository understanding). (2) Multimodal Agentic AI Application — a FastAPI + LangGraph + LangChain + LangSmith agent that processes text, PDFs, images, audio (Faster-Whisper), OCR, and YouTube transcripts with Groq & Gemini provider fallback inside Docker.',
-    sources: ['Project 01: Enterprise AI Code Assistant', 'Project 02: Multimodal Agentic AI'],
-  },
-  'explain his rag architecture.': {
-    answer:
-      'His Enterprise AI Code Assistant follows a multi-stage grounded RAG pipeline: PDF Documents → Extraction → Chunking → Embeddings (Sentence Transformers) → Qdrant Vector Store → Top-30 Dense Retrieval → Cross-Encoder Reranking → Google Gemini API → Grounded Answer with conversation memory.',
-    sources: ['Project 01: Enterprise AI Code Assistant'],
-  },
-  'what technologies does he use?': {
-    answer:
-      'His stack spans Generative AI (RAG, LLMs, Embeddings, Semantic Search, Qdrant, Gemini API, LangChain, LangGraph, LangSmith, Prompt Engineering), Programming (Python, SQL, C, C++, Java), Machine Learning (Scikit-learn, Pandas, NumPy, TensorFlow, Matplotlib, Seaborn), Cloud & Data (Azure Data Factory, Azure Databricks, Azure Data Lake Gen2, PySpark), and Development (React, Flask, FastAPI, Docker, REST APIs, Git, GitHub, n8n, Power BI).',
-    sources: ['Technical Arsenal'],
-  },
-  'tell me about his internship experience.': {
-    answer:
-      'Harshal has two internships: (1) CloudinnTech — AI & Cloud Intern (January 2026 – June 2026), working on AI-powered automation workflows using n8n, AI chatbot development, webhook-based architecture, REST API integrations, and JSON-driven response generation. (2) Infosys Springboard — Artificial Intelligence Intern (October 2025 – November 2025), focusing on data science workflows, exploratory data analysis, machine learning and forecasting, Azure data engineering, and Power BI dashboards.',
-    sources: ['Experience: CloudinnTech', 'Experience: Infosys Springboard'],
-  },
-  'what is his experience with langgraph?': {
-    answer:
-      'Harshal used LangGraph alongside LangChain and LangSmith in his Multimodal Agentic AI Application to orchestrate a Planner → Executor → Validator → Response workflow across text, PDFs, images, audio, and YouTube inputs, with LLM provider fallback (Groq and Gemini) and LangSmith tracing/evaluations.',
-    sources: ['Project 02: Multimodal Agentic AI Application'],
-  },
-  'what makes his projects interesting?': {
-    answer:
-      'His projects focus on production-grade architecture rather than simple API wrappers: two-stage retrieval with Cross-Encoder reranking in his RAG assistant, a Planner-Executor-Validator graph with multimodal tools and LangSmith observability in his agentic system, and a full Azure Medallion lakehouse with automated MAPE-based model selection across 5 forecasting algorithms.',
-    sources: ['Projects 01, 02, 03'],
-  },
-};
-
-function getLocalFallback(question: string): { answer: string; sources: string[] } {
-  const key = question.trim().toLowerCase();
-  if (LOCAL_DEMO_RESPONSES[key]) return LOCAL_DEMO_RESPONSES[key];
-
-  if (key.includes('rag') || key.includes('qdrant') || key.includes('rerank')) {
-    return LOCAL_DEMO_RESPONSES['explain his rag architecture.'];
-  }
-  if (key.includes('intern') || key.includes('cloudinntech') || key.includes('infosys')) {
-    return LOCAL_DEMO_RESPONSES['tell me about his internship experience.'];
-  }
-  if (key.includes('langgraph') || key.includes('agent') || key.includes('multimodal')) {
-    return LOCAL_DEMO_RESPONSES['what is his experience with langgraph?'];
-  }
-  if (key.includes('leetcode') || key.includes('dsa') || key.includes('coding')) {
-    return {
-      answer:
-        'Harshal practices data structures & algorithms on LeetCode (leetcode.com/u/Harshal2613/), with live problem-solving stats and a 1-year submission heatmap displayed in Chapter 05 (Code Activity).',
-      sources: ['Profile: LeetCode (Harshal2613)'],
-    };
-  }
-  if (key.includes('tech') || key.includes('skill') || key.includes('stack')) {
-    return LOCAL_DEMO_RESPONSES['what technologies does he use?'];
-  }
-  return {
-    answer:
-      'Demo mode is active (backend or Gemini API credentials are not connected). Based on Harshal Mahajan’s verified portfolio: he is a B.E. AI & Data Science student in Pune, India, with internships at CloudinnTech and Infosys Springboard, and projects spanning Enterprise RAG, Multimodal LangGraph Agents, and Azure Demand Forecasting. Try one of the suggested questions above for detailed breakdowns.',
-    sources: ['Verified Portfolio Summary'],
-  };
-}
-
 const INITIAL_MESSAGE: ChatMessage = {
   role: 'assistant',
   content:
-    'Hello — I am ASK HARSHAL AI. Ask me about Harshal Mahajan’s Generative AI projects, RAG architecture, LangGraph workflows, Azure data engineering, or internship experience.',
+    'Hello — I am ASK HARSHAL AI. Ask me about Harshal Mahajan’s Generative AI projects, MLPilot, Power BI MCP AI Analyst, Basket Lane, RAG architecture, or internship experience.',
   sources: ['Portfolio Knowledge Base'],
 };
 
@@ -160,6 +123,9 @@ export function AIAssistantSection() {
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState<'checking' | 'live' | 'demo'>('checking');
+  const [retrievalMode, setRetrievalMode] = useState<'checking' | 'semantic' | 'lexical_fallback'>(
+    'checking'
+  );
   const scrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -171,8 +137,12 @@ export function AIAssistantSection() {
         } else {
           setMode('demo');
         }
+        setRetrievalMode(data?.rag_ready ? 'semantic' : 'lexical_fallback');
       })
-      .catch(() => setMode('demo'));
+      .catch(() => {
+        setMode('demo');
+        setRetrievalMode('lexical_fallback');
+      });
   }, []);
 
   useEffect(() => {
@@ -185,9 +155,13 @@ export function AIAssistantSection() {
     const trimmed = text.trim();
     if (!trimmed || loading) return;
 
+    const priorHistory = messages
+      .slice(1)
+      .slice(-6)
+      .map((m) => ({ role: m.role, content: m.content }));
+
     const userMsg: ChatMessage = { role: 'user', content: trimmed };
-    const nextHistory = [...messages, userMsg];
-    setMessages(nextHistory);
+    setMessages((prev) => [...prev, userMsg]);
     setInput('');
     setLoading(true);
 
@@ -197,30 +171,54 @@ export function AIAssistantSection() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: trimmed,
-          history: nextHistory.slice(-6).map((m) => ({ role: m.role, content: m.content })),
+          history: priorHistory,
         }),
       });
 
-      if (!res.ok) throw new Error('Chat API error');
-      const data = await res.json();
+      if (!res.ok) {
+        const errData = (await res.json().catch(() => null)) as { error?: string } | null;
+        if (res.status === 400 || res.status === 429) {
+          setMessages((prev) => [
+            ...prev,
+            {
+              role: 'assistant',
+              content: errData?.error || 'Unable to process this request right now.',
+            },
+          ]);
+          return;
+        }
+        throw new Error(errData?.error || 'Chat API error');
+      }
+
+      const data = (await res.json()) as {
+        reply: string;
+        mode?: string;
+        retrieval_mode?: string;
+        sources?: string[];
+      };
+
       setMode(data.mode === 'live' ? 'live' : 'demo');
+      setRetrievalMode(data.retrieval_mode === 'semantic' ? 'semantic' : 'lexical_fallback');
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
           content: data.reply,
-          sources: data.sources,
+          sources: Array.isArray(data.sources) ? data.sources : [],
         },
       ]);
     } catch {
       setMode('demo');
-      const fallback = getLocalFallback(trimmed);
+      setRetrievalMode('lexical_fallback');
+      const fallbackChunks = lexicalRetrieveChunks(trimmed, priorHistory, 4);
+      const fallbackReply = buildDemoAnswer(trimmed, fallbackChunks, priorHistory);
+      const fallbackSources = Array.from(new Set(fallbackChunks.map((c) => c.title)));
       setMessages((prev) => [
         ...prev,
         {
           role: 'assistant',
-          content: fallback.answer,
-          sources: fallback.sources,
+          content: fallbackReply,
+          sources: fallbackSources,
         },
       ]);
     } finally {
@@ -253,12 +251,16 @@ export function AIAssistantSection() {
           <div className="inline-flex items-center gap-2 rounded-full border border-[#262626] bg-[#111111] px-4 py-2 font-mono text-[11px]">
             <span
               className={`h-2 w-2 rounded-full ${
-                mode === 'live' ? 'bg-[#C8FF00] animate-pulse' : 'bg-amber-400'
+                mode === 'live' && retrievalMode === 'semantic'
+                  ? 'bg-[#C8FF00] animate-pulse'
+                  : 'bg-amber-400'
               }`}
             />
             <span className="text-[#CCCCCC]">
               {mode === 'live'
-                ? 'LIVE GEMINI + RAG MODE'
+                ? retrievalMode === 'semantic'
+                  ? 'LIVE GEMINI + VECTOR RAG'
+                  : 'LIVE GEMINI (LEXICAL FALLBACK)'
                 : mode === 'demo'
                   ? 'DEMO MODE (VERIFIED PORTFOLIO RESPONSES)'
                   : 'CONNECTING...'}
@@ -385,9 +387,10 @@ export function AIAssistantSection() {
             >
               <input
                 type="text"
+                maxLength={1200}
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask about Harshal's RAG pipeline, LangGraph agent, or internships..."
+                placeholder="Ask about Harshal's RAG pipeline, MLPilot, Power BI MCP, or internships..."
                 className="flex-1 min-w-0 rounded-xl border border-[#262626] bg-[#090909] px-3.5 sm:px-4 py-2.5 text-sm text-[#F5F5F5] placeholder-[#666666] focus:border-[#C8FF00] focus:outline-none"
               />
               <button
