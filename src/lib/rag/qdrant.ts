@@ -9,7 +9,9 @@ export interface QdrantPoint {
 
 export interface QdrantSearchFilter {
   category?: RagDocumentCategory;
+  categories?: RagDocumentCategory[];
   project_number?: string;
+  project_numbers?: string[];
 }
 
 export interface RetrievedRagChunk {
@@ -26,7 +28,7 @@ export interface RetrievedRagChunk {
   score: number;
 }
 
-interface QdrantCredentials {
+export interface QdrantCredentials {
   url: string;
   apiKey: string;
   collection: string;
@@ -192,11 +194,28 @@ export async function queryQdrantSimilar(
   const encodedName = encodeURIComponent(creds.collection);
   const must: Record<string, unknown>[] = [];
 
-  if (options.filter?.category) {
-    must.push({ key: 'category', match: { value: options.filter.category } });
+  const categories = Array.from(
+    new Set([
+      ...(options.filter?.categories ?? []),
+      ...(options.filter?.category ? [options.filter.category] : []),
+    ])
+  );
+  if (categories.length === 1) {
+    must.push({ key: 'category', match: { value: categories[0] } });
+  } else if (categories.length > 1) {
+    must.push({ key: 'category', match: { any: categories } });
   }
-  if (options.filter?.project_number) {
-    must.push({ key: 'project_number', match: { value: options.filter.project_number } });
+
+  const projectNumbers = Array.from(
+    new Set([
+      ...(options.filter?.project_numbers ?? []),
+      ...(options.filter?.project_number ? [options.filter.project_number] : []),
+    ])
+  );
+  if (projectNumbers.length === 1) {
+    must.push({ key: 'project_number', match: { value: projectNumbers[0] } });
+  } else if (projectNumbers.length > 1) {
+    must.push({ key: 'project_number', match: { any: projectNumbers } });
   }
 
   const body: Record<string, unknown> = {

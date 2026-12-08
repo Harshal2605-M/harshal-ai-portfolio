@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "rag:check": "node scripts/ingest-rag.mjs --dry-run",
-    "rag:ingest": "node scripts/ingest-rag.mjs"
+    "rag:ingest": "node scripts/ingest-rag.mjs",
+    "rag:eval": "node scripts/evaluate-rag.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.30.0",
