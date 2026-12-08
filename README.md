@@ -9,7 +9,7 @@ Built with Next.js, React, TypeScript, and Tailwind CSS, this portfolio brings t
 <p align="center">
   <a href="https://github.com/Harshal2605-M/harshal-ai-portfolio">GitHub Repository</a>
   ·
-  <a href="YOUR_VERCEL_DEPLOYMENT_URL">Live Portfolio</a>
+  <a href="[YOUR_VERCEL_DEPLOYMENT_URL](https://harshal-ai-portfolio.vercel.app/)">Live Portfolio</a>
 </p>
 
 ---
