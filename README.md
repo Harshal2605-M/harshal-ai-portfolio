@@ -444,7 +444,7 @@ Interested in building intelligent applications using Artificial Intelligence, G
 **Connect with me:**
 
 - GitHub: [Harshal2605-M](https://github.com/Harshal2605-M)
-- LinkedIn: [Add your LinkedIn URL]
+- LinkedIn: https://www.linkedin.com/in/harshal260105/
 - LeetCode: [Harshal2613](https://leetcode.com/u/Harshal2613/)
 
 ---
