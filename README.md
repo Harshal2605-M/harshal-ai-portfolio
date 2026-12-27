@@ -9,7 +9,7 @@ Built with Next.js, React, TypeScript, and Tailwind CSS, this portfolio brings t
 <p align="center">
   <a href="https://github.com/Harshal2605-M/harshal-ai-portfolio">GitHub Repository</a>
   ·
-  <a href="YOUR_VERCEL_DEPLOYMENT_URL">Live Portfolio</a>
+  <a href="https://harshal-ai-portfolio.vercel.app/">Live Portfolio</a>
 </p>
 
 ---
@@ -444,7 +444,7 @@ Interested in building intelligent applications using Artificial Intelligence, G
 **Connect with me:**
 
 - GitHub: [Harshal2605-M](https://github.com/Harshal2605-M)
-- LinkedIn: [Add your LinkedIn URL]
+- LinkedIn: https://www.linkedin.com/in/harshal260105/
 - LeetCode: [Harshal2613](https://leetcode.com/u/Harshal2613/)
 
 ---
