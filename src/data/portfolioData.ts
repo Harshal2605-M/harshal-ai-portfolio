@@ -611,10 +611,9 @@ export const EXPERIENCES: ExperienceItem[] = [
     role: 'AI & Cloud Intern · Remote',
     period: 'January 2026 – June 2026',
     highlights: [
-      'AI-powered multi-step automation workflows using n8n.',
-      'Developed AI chatbot workflows using webhook-based integrations.',
-      'Implemented JSON-driven response generation and REST API integrations.',
-      'Connected automation components to streamline end-to-end workflow execution.',
+      'Built Power BI MCP AI Analyst, a natural-language BI copilot that converts business questions into Gemini-generated DAX grounded in the live semantic model.',
+      'Developed an Express gateway with Power BI Desktop auto-discovery, Microsoft Fabric XMLA support, and a browser-based .pbix/.pbit data-model and DAX-measure studio.',
+      'Built multi-step n8n automation workflows and webhook-based AI chatbot flows with JSON-driven responses over REST APIs.',
     ],
   },
   {

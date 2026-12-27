@@ -19,37 +19,57 @@ const RESUME_SKILLS = [
   {
     label: 'LLM / GenAI Stack',
     items:
-      'Retrieval-Augmented Generation (RAG), Embeddings, Semantic Search, Vector Databases (Qdrant), Sentence Transformers (all-MiniLM-L6-v2), Prompt Engineering, Conversation Memory, Google Gemini API, SpaCy, LangChain, LangGraph, LangSmith, LLM Evals, LLM Application Evals',
+      'RAG, LangGraph, LangChain, Agent Orchestration, MCP, Structured Outputs (Pydantic), Prompt Engineering, Prompt-Injection Defense, Multi-LLM Fallback',
   },
   {
     label: 'Languages',
-    items: 'Python, SQL (MySQL), C, C++, Java (Basic)',
+    items: 'Python, SQL, TypeScript, C++',
   },
   {
     label: 'Machine Learning',
     items:
-      'Classification, Regression, Clustering, Time Series Forecasting, Feature Engineering, Model Training, Model Evaluation & Monitoring, Hyperparameter Tuning',
+      'Scikit-learn, Classification, Regression, Time-Series Forecasting, Feature Engineering, F1, RMSE, MAE, MAPE',
   },
   {
     label: 'ML / Data Libraries',
-    items: 'Scikit-learn, Pandas, NumPy, Matplotlib, Seaborn, TensorFlow (Basic)',
+    items: 'Pandas, NumPy, faster-whisper, Tesseract OCR',
   },
   {
     label: 'Data Science & Metrics',
     items:
-      'Data Collection, Cleaning & Preprocessing, EDA, Statistical Analysis, Hypothesis Testing, Data Visualization, Accuracy, Precision, Recall, F1-Score, RMSE, MAE, MAPE',
+      'Google Gemini, Groq, Qdrant, BGE Embeddings, Cross-Encoder Reranking, Semantic Search',
   },
   {
     label: 'Cloud & Big Data',
-    items: 'Azure Data Factory, Azure Databricks, Azure Data Lake Gen2, PySpark',
+    items: 'Azure Data Factory, Databricks, Azure Data Lake Gen2, PySpark, Power BI, DAX, n8n',
   },
   {
     label: 'Backend & Tools',
-    items: 'Flask, FastAPI, Docker, REST API Design, JSON, React, Power BI, Vite, Git, GitHub, n8n, Jupyter Notebook, Google Colab',
+    items: 'FastAPI, Flask, Node.js/Express, REST APIs, React, Docker, Render, Vercel, Git, Pytest',
   },
 ];
 
 const RESUME_PROJECTS = [
+  {
+    title: 'Multimodal Agentic AI Application',
+    meta: 'Complete',
+    stack: 'Python, FastAPI, LangGraph, Pydantic, Groq, Gemini, Docker, PyMuPDF, Tesseract, faster-whisper',
+    bullets: [
+      'Built a multimodal agent that accepts text, PDFs, images, audio, and YouTube URLs, with extraction feeding a LangGraph plan–validate–execute workflow and six allowlisted tools.',
+      'Designed Pydantic structured planning, semantic plan validation with bounded repair, executor-resolved references, and prompt-injection boundaries around extracted content.',
+      'Implemented Groq with automatic Gemini fallback and Dockerized deployment on Render with pytest unit and integration coverage.',
+    ],
+  },
+  {
+    title: 'Basket Lane: Human-in-the-Loop AI Support Agent',
+    meta: 'Complete',
+    stack: 'Python, FastAPI, React, Vite, Pytest, Render',
+    bullets: [
+      'Built a rules-first e-commerce support agent for order tracking and refund requests in English and Hinglish, with policy-enforced ownership, refund windows, and manager limits.',
+      'Designed a fail-closed approval workflow with passcode protection, safe timeouts, restart and duplicate-decision handling, and prompt-injection defenses.',
+      'Validated with 1,548 automated tests, 116/116 golden conversations, mutation testing, and a 9,722-conversation regression comparison.',
+    ],
+  },
   {
     title: 'Enterprise AI Code Assistant – RAG Pipeline',
     meta: 'In Progress',
@@ -58,15 +78,6 @@ const RESUME_PROJECTS = [
       'Built a full-stack RAG application enabling natural-language queries over enterprise PDFs using Flask and React + Vite.',
       'Implemented PDF extraction, chunking, BGE-base 768-dim embeddings, Qdrant semantic search, Top-30 candidate retrieval, and BGE Cross-Encoder reranking.',
       'Integrated reranked context with Google Gemini, engineered prompts, and conversation memory; extending toward code-aware repository-level RAG.',
-    ],
-  },
-  {
-    title: 'Multimodal Agentic AI Application',
-    meta: 'Agentic AI · Complete',
-    stack: 'Python, FastAPI, LangChain, LangGraph, LangSmith, Groq, Gemini, Docker, PyMuPDF, Tesseract OCR, Faster-Whisper',
-    bullets: [
-      'Developed a multimodal AI agent processing text, PDFs, images, audio, and YouTube content via FastAPI and LangGraph planner-validator-executor orchestration.',
-      'Configured LLM provider fallback (Groq with Gemini backup), LangSmith tracing, and LLM application evals; containerized with Docker.',
     ],
   },
   {
@@ -154,15 +165,6 @@ export function ResumeView({ onClose, onHireMe }: ResumeViewProps) {
             >
               linkedin.com/in/harshal260105
             </a>
-            <span className="hidden print:inline text-[#999999]">|</span>
-            <a
-              href={PERSONAL_INFO.leetcodeUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="hover:text-[#C8FF00]"
-            >
-              leetcode.com/u/Harshal2613
-            </a>
           </div>
 
           <div className="mt-5 flex flex-wrap gap-3 print:hidden">
@@ -200,11 +202,9 @@ export function ResumeView({ onClose, onHireMe }: ResumeViewProps) {
             SUMMARY
           </h2>
           <p className="text-sm leading-relaxed text-[#CCCCCC] print:text-[8pt] print:leading-[1.24] print:text-[#222222]">
-            AI &amp; Data Science student focused on Generative AI application development: building
-            Retrieval-Augmented Generation (RAG) pipelines, integrating Large Language Model APIs
-            (Google Gemini), and working with embeddings, vector databases, and semantic search.
-            Experienced across the full ML/data lifecycle with hands-on production automation
-            experience translating business requirements into deployable AI workflows.
+            AI &amp; Data Science undergraduate who builds and deploys Generative AI systems: RAG pipelines,
+            LangGraph agents, and multimodal LLM applications in Python, FastAPI, and Docker.
+            Shipped three live AI applications and seeking GenAI / LLM Engineer and AI/ML Engineer roles.
           </p>
         </section>
 
